@@ -892,7 +892,7 @@
   /* écran des règles avant chaque mini-jeu */
   var RULES = {
     schlass: ['🔪', ['Lancelot fait pipi du toit… le Suédois monte avec son schlass.', '3 manches : sur ton téléphone, cache-toi derrière une des 4 portes.', 'Le Suédois ouvre une porte au hasard : ceux qui sont derrière sont schlassés.'], 'Survivants : +5 🥫'],
-    cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'La recette (7 ingrédients) est affichée sur la TV : retrouve-les parmi les 15 de ton téléphone.', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
+    cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'La recette (7 ingrédients) est sur la TV et en haut de ton téléphone : retrouve-les parmi les 15.', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
@@ -1279,13 +1279,14 @@
   function cookGame(send) {
     var all = shuffle(COOK_OK.map(function (x) { return [x[0], x[1], 1]; }).concat(COOK_KO.map(function (x) { return [x[0], x[1], 0]; })));
     var inBowl = {}, err = 0, roaches = 0, t0 = Date.now(), done = false, timers = [];
-    var box = el('<div class="cook"><div class="ptitle" style="font-size:20px">Reproduis le plat de la TV</div><div class="psub" data-m></div><div class="bowl"></div><div class="ings"></div><button class="opt hl" data-s>Servir !</button></div>');
+    var box = el('<div class="cook"><div class="ptitle" style="font-size:20px">Reproduis le plat de la TV</div><div class="rec" style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px">' + COOK_OK.map(function (x) { return '<span data-r="' + x[0] + '" style="font-size:12px;padding:2px 7px;border-radius:10px;background:#2A2D48;color:#F2EFE6">' + x[0] + ' ' + esc(x[1]) + '</span>'; }).join('') + '</div><div class="psub" data-m></div><div class="bowl"></div><div class="ings"></div><button class="opt hl" data-s>Servir !</button></div>');
     var bowl = box.querySelector('.bowl'), ings = box.querySelector('.ings'), msg = box.querySelector('[data-m]'), serve = box.querySelector('[data-s]');
     function count() { return Object.keys(inBowl).length; }
     function upd() {
       bowl.querySelectorAll('.e').forEach(function (e) { e.remove(); });
       Object.keys(inBowl).forEach(function (k) { var s = document.createElement('span'); s.className = 'e'; s.textContent = k; bowl.appendChild(s); });
       ings.querySelectorAll('.ing').forEach(function (b) { var k = b.getAttribute('data-k'); b.classList.toggle('in', !!inBowl[k]); });
+      box.querySelectorAll('[data-r]').forEach(function (r) { var on = !!inBowl[r.getAttribute('data-r')]; r.style.background = on ? '#2ECC71' : '#2A2D48'; r.style.color = on ? '#04210F' : '#F2EFE6'; });
       serve.disabled = count() < 7 || roaches > 0;
       serve.textContent = roaches > 0 ? 'Retire les cafards d\'abord' : count() < 7 ? count() + ' / 7 ingrédients' : 'Servir !';
       if (!msg.textContent || msg.getAttribute('data-auto')) { msg.setAttribute('data-auto', 1); msg.textContent = 'Erreurs : ' + err + ' (+' + (err * 3) + ' s)'; }
