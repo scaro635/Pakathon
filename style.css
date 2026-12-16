@@ -143,3 +143,6 @@ input[type=text],textarea{background:#0B0D1C;border:2px solid #2A2D48;border-rad
 .boatpad .knob{width:38%;aspect-ratio:1;border-radius:50%;background:#FFD36B;box-shadow:0 4px 0 #b8902e;pointer-events:none;transition:transform .05s}
 .boatpad .fonce{width:100%;min-height:64px;font-size:22px;justify-content:center;background:#FF3E8A;border-color:#FF3E8A}
 .boatpad .fonce:disabled{background:#6B2A44;border-color:#6B2A44;opacity:1}
+.slot.act{cursor:pointer}
+.slot.off{opacity:.35;border-style:dashed}
+.slot.off .av{filter:grayscale(1)}

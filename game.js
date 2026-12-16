@@ -182,11 +182,13 @@
       claims: {}, prompts: {}, tester: false, winner: null };
   }
   function P(id) { for (var i = 0; i < G.players.length; i++) if (G.players[i].id === id) return G.players[i]; return null; }
-  function lobbyPlayers() {
+  // tous les persos possibles (salle d'attente) ; lobbyPlayers = seulement ceux qui jouent ce soir
+  function rosterAll() {
     var l = ROSTER.map(function (r) { return { id: r[0], n: r[0], c: r[1] }; });
     if (G.opts.guest) l.push({ id: 'guest', n: G.opts.guestName || 'Invité', c: G.opts.guestColor, f: G.opts.guestFace, guest: true });
     return l;
   }
+  function lobbyPlayers() { var off = G.opts.off || {}; return rosterAll().filter(function (p) { return !off[p.id]; }); }
   function players() { return G.phase === 'lobby' ? lobbyPlayers() : G.players; }
 
   async function startTV() {
@@ -342,6 +344,7 @@
     ovEl.innerHTML = V(G.view);
     if (board && board.sync && MINI_K[G.view.k]) { try { board.sync(G.view); } catch (e) { console.error(e); } }
     if (G.view.k === 'lobby') bindLobby();
+    if (G.view.k === 'rules') { var rg = ovEl.querySelector('#rgo'); if (rg) rg.onclick = function () { if (rulesGo) rulesGo(); }; }
     // barre du haut
     topEl.innerHTML = G.phase === 'game' && !G.quick ? '<span class="pill">Tour ' + G.round + ' / ' + MAXR + '</span>' + (G.round === MAXR ? '<span class="pill" style="color:#FF4D5E">Dernier tour !</span>' : '') +
       '<span class="pill" style="color:#3EE6E0">' + (roomOK ? '📱 manettes actives' : '📺 tout sur la TV') + '</span>' : '';
@@ -445,6 +448,15 @@
         '<div style="position:absolute;left:0;right:0;bottom:1em;display:flex;gap:.5em;justify-content:center;flex-wrap:wrap">' + v.rank.map(function (id, i) { var q = P(id); return '<div class="chip' + (i === 0 ? ' on' : '') + '"><b>' + (i + 1) + '</b>' + av(q) + esc(q.n) + ' · 📦 ' + q.packs + ' · 🥫 ' + q.cans + '</div>'; }).join('') +
         (v.btn ? '<button class="btn y act" id="again">Rejouer</button>' : '') + '</div>';
     },
+    rules: function (v) {
+      var R = v.R, gain = R[2] || '1er +5 🥫 · 2e +3 · 3e +1 (ex aequo = même gain)';
+      return fullCard('<div style="font-size:4em;line-height:1">' + R[0] + '</div><div class="h1" style="color:#FFD36B;font-size:3.2em">' + esc(v.g[1]) + '</div>' +
+        '<div style="text-align:left;margin:.8em auto;max-width:34em;display:flex;flex-direction:column;gap:.45em">' + R[1].map(function (t, i) { return '<div class="sub" style="font-size:1.2em"><b style="color:#FF3E8A">' + (i + 1) + '.</b> ' + esc(t) + '</div>'; }).join('') + '</div>' +
+        '<div class="sub" style="color:#7BE36B">' + esc(gain) + '</div>' +
+        (v.go ? '<div class="h2" style="margin-top:.6em;color:#FF3E8A">C\'est parti !</div>' :
+          '<div class="rowc" style="margin-top:.8em;gap:.6em">' + G.players.filter(function (p) { return G.claims[p.id]; }).map(function (p) { return '<span style="opacity:' + (v.ready.indexOf(p.id) >= 0 ? 1 : .3) + '">' + av(p) + '</span>'; }).join('') + '</div>' +
+          '<div style="margin-top:.8em"><button class="btn act" id="rgo">▶ On y va' + timer(v) + '</button></div>'));
+    },
     lobby: function () { return lobbyHTML(); }
   };
   ['dingo', 'schlass', 'quiz', 'unpop', 'cri', 'cook', 'pronos', 'piscine'].forEach(function (k) { VIEWS[k] = function (v) { return MG_VIEWS[k](v); }; });
@@ -464,7 +476,8 @@
     var l = lobbyPlayers(), o = G.opts;
     return '<div class="lobby"><div style="display:flex;flex-direction:column;gap:1em">' +
       '<div><div class="h1" style="color:#FF3E8A;text-shadow:0 0 20px #FF3E8A">PAKATHON</div><div class="sub">' + (NET && room ? 'Scannez le QR code, ou tapez le code sur le site, puis choisissez votre perso.' : roomOK ? 'Ouvrez ce lien sur vos téléphones et touchez <b>« Ma manette »</b>, puis votre perso.' : 'Mode TV : tout se joue ici, les choix s\'affichent à droite.') + '</div></div>' +
-      '<div class="slots">' + l.map(function (p) { var c = !!G.claims[p.id]; return '<div class="slot' + (c ? ' ph' : '') + '">' + av(p) + '<b>' + esc(p.n) + '</b><span class="muted" style="font-size:.85em">' + (c ? '📱 connecté' : '📺 sur la TV') + '</span></div>'; }).join('') + '</div>' +
+      '<div class="slots">' + rosterAll().map(function (p) { var c = !!G.claims[p.id], off = !!(G.opts.off || {})[p.id]; return '<div class="slot act' + (c ? ' ph' : '') + (off ? ' off' : '') + '" data-pl="' + esc(p.id) + '" title="Toucher pour ajouter ou retirer">' + av(p) + '<b>' + esc(p.n) + '</b><span class="muted" style="font-size:.85em">' + (off ? '✖ absent' : c ? '📱 connecté' : '📺 sur la TV') + '</span></div>'; }).join('') + '</div>' +
+      '<div class="muted" style="font-size:.85em;margin-top:-.4em">Touchez un perso pour le retirer de la partie (absent ce soir) · ' + l.length + ' joueurs</div>' +
       '<div class="sub muted" style="font-size:1em">But : 3 packs pris dans les épiceries sur la route, puis arriver chez Dybala. 12 tours max : si personne n\'a gagné, tout le monde perd.</div>' +
       '<div><button class="big act" id="go" style="font-size:1.6em">▶ Lancer la partie</button></div></div>' +
       '<div style="display:flex;flex-direction:column;gap:.7em;overflow:auto">' + netBox() +
@@ -481,12 +494,17 @@
   }
   function bindLobby() {
     var q = function (s) { return ovEl.querySelector(s); };
-    q('#go').onclick = function () { startGame(); };
+    q('#go').onclick = function () { if (lobbyPlayers().length < 2) { toast('Il faut au moins 2 joueurs'); return; } startGame(); };
+    ovEl.querySelectorAll('[data-pl]').forEach(function (e) {
+      e.onclick = function () { var id = e.getAttribute('data-pl'), off = G.opts.off = G.opts.off || {};
+        if (!off[id] && lobbyPlayers().length <= 2) { toast('Il faut au moins 2 joueurs'); return; }
+        off[id] = !off[id]; if (off[id]) delete G.claims[id]; changed(); };
+    });
     ovEl.querySelectorAll('[data-g]').forEach(function (e) {
       e.onclick = function () { var g = e.getAttribute('data-g'), on = Object.keys(G.opts.games).filter(function (k) { return G.opts.games[k]; }).length;
         if (G.opts.games[g] && on <= 2) { toast('Il faut garder au moins 2 mini-jeux'); return; } G.opts.games[g] = !G.opts.games[g]; changed(); };
     });
-    ovEl.querySelectorAll('[data-play]').forEach(function (e) { e.onclick = function () { quickGame(e.getAttribute('data-play')); }; });
+    ovEl.querySelectorAll('[data-play]').forEach(function (e) { e.onclick = function () { if (lobbyPlayers().length < 2) { toast('Il faut au moins 2 joueurs'); return; } quickGame(e.getAttribute('data-play')); }; });
     q('#tGuest').onclick = function () { G.opts.guest = !G.opts.guest; if (!G.opts.guest) delete G.claims.guest; changed(); };
     var gn = q('#gName'); if (gn) { gn.oninput = function () { G.opts.guestName = gn.value.replace(/[<>]/g, '').slice(0, 14); broadcastSoon(); }; gn.onblur = function () { changed(); }; }
     ovEl.querySelectorAll('[data-gc]').forEach(function (e) { e.onclick = function () { G.opts.guestColor = e.getAttribute('data-gc'); changed(); }; });
@@ -805,8 +823,32 @@
     await spin('Mini-jeu du tour', on.map(function (g) { return g[1]; }), pick);
     await runMini(on[pick]);
   }
+  /* écran des règles avant chaque mini-jeu */
+  var RULES = {
+    schlass: ['🔪', ['Lancelot fait pipi du toit… le Suédois monte avec son schlass.', '3 manches : sur ton téléphone, cache-toi derrière une des 4 portes.', 'Le Suédois ouvre une porte au hasard : ceux qui sont derrière sont schlassés.'], 'Survivants : +5 🥫'],
+    cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'Sur ton téléphone, mets les 7 bons ingrédients dans le bol (il y en a 15).', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
+    dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
+    cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
+    pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
+    raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
+    unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
+    piscine: ['🚣', ['Chacun pilote sa barque avec le joystick de son téléphone.', 'FONCER : charge une barque pour la jeter à l\'eau.', 'Au bout de 45 s, Hortense fait des vagues. Le dernier à flot gagne.'], null]
+  };
+  async function rulesIntro(g) {
+    var R = RULES[g[0]]; if (!R) return;
+    stopMusic(); clear3d();
+    var V = { k: 'rules', g: g, R: R, ready: [], until: Date.now() + 20000 }; G.view = V; changed(); sfx('event');
+    var go, done = new Promise(function (r) { go = guard(r); }); rulesGo = function () { go(); };
+    var cl = ids().filter(function (id) { return G.claims[id]; });
+    if (cl.length) askAll(cl, { t: 'choice', title: g[1], sub: 'Lis les règles sur la TV.', opts: [['ok', '✅ C\'est compris !', 0, 1]] }, 20000, 'ok', function (id) { V.ready.push(id); changed(); }).then(function () { go(); });
+    wait(20000, function () { go(); });
+    await done; rulesGo = null; cl.forEach(cancel);
+    V.until = 0; V.go = true; changed(); sfx('countdown'); await sleep(1200);
+  }
+  var rulesGo = null;
   async function runMini(g) {
     G.msg = g[1];
+    await rulesIntro(g);
     var res = await MG[g[0]]();
     stopMusic();
     if (res && res.rank) {
@@ -1083,7 +1125,7 @@
     EP++; paused = false; waits = []; pend = {};
     restart(); toast('Partie arrêtée · retour à la salle d\'attente');
   }
-  function restart() { var claims = G.claims; G = newState(); G.claims = claims; clear3d(); mount3d({ players: [] }); music('menu', false, 0.8); changed(); }
+  function restart() { var claims = G.claims, opts = G.opts; G = newState(); G.claims = claims; G.opts = opts; clear3d(); mount3d({ players: [] }); music('menu', false, 0.8); changed(); }
 
   /* =====================================================================
      DEMANDES : affichage commun (téléphone et panneau TV)
