@@ -38,7 +38,7 @@
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
     Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
     Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' },
-    Ael: { bonus: 'cloche', malus: 'banc' }
+    Ael: { bonus: 'cloche', malus: 'banc', defi: 'pfut' }
   };
   var MYST_MUSIC = { charles: ['appear', 'charles', true], afida: ['ask', 'afida', true], cameleon: ['cham', 'bilalcam', true], police: ['siren', 'police', false], ronfle: ['sleep', 'ronfle', true], chienfou: ['bark', 'chien', true], fomo: ['buzz', 'fomo', true], boubou: ['robe', 'boubou', false], youssef: ['invoke', 'youssef', true], baby: ['scoot', 'baby', true, 0.9], pool: ['buzz', 'canard', true] };
   var MYST_SND = { ruben: 'chime', pucker: 'chime', nope: 'shout', smack: 'clink', safe: 'sad', duck: 'morph', cham: 'morph', pick: 'stamp', run: 'whoosh', gain: 'plus', siren: 'siren', stop: 'shout', protest: 'mumble', drive: 'engine', drop: 'can', leave: 'engine', buzz: 'buzz', go: 'shout', splash: 'splash', tiny: 'sad', announce: 'shout', bite0: 'bark', robe: 'invoke', mamie: 'chime', circle: 'chime', cam: 'siren', flee: 'engine', talk: 'chime', car: 'engine', shout: 'honk', wig: 'right', win: 'fanfare', lose: 'malus', ring: 'ring', taxi: 'honk', appear: 'chime', love: 'chime', scoot: 'honk', grab: 'shout', chase: 'whoosh' };
@@ -46,6 +46,7 @@
     tour: ['Ish ish', ['Fais le tour de la maison avec une balle de ping-pong au pied.', 'En disant « ish ish » et en te léchant les babines.']],
     pona: ['Pona Nini', ['Mets Pona Nini de Tiakola en boucle dans ton casque.', 'Pendant tout un tour, sans l\'enlever.']],
     lisse: ['Trop lisse', ['Les autres lancent un sujet.', 'Oscar doit prendre position, clairement.']],
+    pfut: ['La vidéo de Pfut', ['Ael doit regarder cette vidéo en entier, devant le groupe.', 'Scanne le QR code (ou ouvre le lien) et lance-la.'], 'https://www.youtube.com/watch?v=BDCB732B9_M'],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
   var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Piscine d\'Hortense']];
@@ -426,6 +427,7 @@
       var p = P(v.who);
       return fullCard('<div class="pill" style="display:inline-block;color:#FF9F43;margin-bottom:.6em">Défi IRL · à faire en vrai</div><div class="rowc">' + av(p) + '<b class="h2">' + esc(p.n) + '</b></div>' +
         '<div class="h1" style="color:#FF9F43;margin:.3em 0">' + esc(v.title) + '</div>' + v.lines.map(function (l, i) { return '<div class="sub">' + (i + 1) + '. ' + esc(l) + '</div>'; }).join('') +
+        (v.url ? (function () { var qr = ''; try { var q = window.qrcode(0, 'M'); q.addData(v.url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) {} return '<div style="margin:.8em auto 0;display:flex;flex-direction:column;align-items:center;gap:.4em">' + (qr ? '<div style="width:9em;height:9em;background:#fff;border-radius:12px;padding:.3em">' + qr + '</div>' : '') + '<div class="sub" style="color:#3EE6E0;font-size:.95em">' + esc(v.url.replace('https://www.', '')) + '</div></div>'; })() : '') +
         (v.voted ? '<div class="sub" style="margin-top:.8em;color:#3EE6E0">' + v.voted.length + ' / ' + v.n + ' ont noté sur leur téléphone</div>' : '<div class="sub muted" style="margin-top:.8em">Le groupe valide · raté = −3 canettes</div>'));
     },
     shop: function (v) {
@@ -852,7 +854,7 @@
       }
       default: {
         var d = DEFI[ev]; tourMusic();
-        G.view = { k: 'defi', who: p.id, title: d[0], lines: d[1] }; changed();
+        G.view = { k: 'defi', who: p.id, title: d[0], lines: d[1], url: d[2] }; changed();
         await validate(p, 'Défi « ' + d[0] + ' » réussi ?');
       }
     }

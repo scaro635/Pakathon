@@ -1078,7 +1078,7 @@
       at(7.0, function () { black.visible = true; black.position.set(S.cam.position.x * 0.5, 1.4, 2.5); ev('whoosh'); });
       at(8.2, function () { black.visible = false; lookAt(S, PX + 0.5, 2.1, 5.4, PX, 0.8, -0.2); sleepY = 0.82; A.put(PX + 0.1, -0.1, 0);
         crack.forEach(function (c, i) { c.m.visible = true; c.put(CP[i][0], CP[i][1], faceTo(CP[i][0], CP[i][1], PX, -0.2)); }); });
-      at(9.0, function () { say(crack[0], 'Eh frérot… t\'as pas 2 balles ? 🪙', 1.8); });
+      at(9.0, function () { say(crack[0], '¡Escúchame, cabrón! 🪙', 1.8); });
       at(10.6, function () { sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.position.y = 0; A.put(PX, 0.35, 0); xpose(A, 'shock'); say(A, '…OÙ JE SUIS ??', 1.4, '#C0306A'); ev('shout'); });
       at(12.0, function () { stand(A); crack.forEach(function (c, i) { c.speed = 2.4; c.go(PX + [-0.6, 0.6, 0][i], [0.5, 0.5, -0.2][i]); }); });
       at(12.8, function () { beat = true; A.pose = 'sad'; stars(A, 3.4); }); pow(12.9); pow(13.4); pow(13.9); pow(14.4); pow(14.9); pow(15.4);
