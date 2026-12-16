@@ -1032,8 +1032,8 @@
       at(6.6, function () { carry = true; B.go(-1.0, 1.4); ev('whoosh'); say(B, "J'ARRIVE !! 🏃", 1.6); });
       at(8.6, function () { B.face = 0; A.face = Math.PI; stand(A); B.go(-1.0, 1.4, Math.PI); });
       at(9.2, function () { carry = false; given = true; xpose(A, 'cheer'); A.pose = 'cheer'; say(A, 'MERCI FRÈRE 😏', 1.8); ev('right'); });
-      at(10.6, function () { B.pose = 'cheer'; });
-      at(12.0, function () { big('+3 🥫 POUR AEL ET ' + String(B0.name || '').toUpperCase(), '#7BE36B', 2.3, 99, 0, true); ev('plus'); });
+      at(10.6, function () { B.pose = 'sad'; [0, 0.2, 0.4].forEach(function (d) { can(B, A, d); }); });
+      at(12.0, function () { big(String(B0.name || '').toUpperCase() + ' −3 🥫 · AEL +3', '#FFD36B', 2.3, 99, 0, true); ev('perte'); });
       at(14.5, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 

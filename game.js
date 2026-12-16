@@ -820,12 +820,12 @@
       case 'cloche': {
         /* Ael sonne la cloche pour des capotes : il choisit qui lui en apporte */
         G.view = { k: 'card', icon: '🔔', title: 'La cloche d\'Ael', sub: 'Ael a besoin de capotes. Qui va lui en apporter ?', dim: true }; changed();
-        var bid = await askT(p.id, { t: 'choice', title: '🔔 Qui t\'apporte les capotes ?', sub: 'Il gagne 3 canettes (et toi aussi).', opts: others.map(function (q) { return [q.id, q.n]; }) }, 30000, others[rnd(others.length)].id);
+        var bid = await askT(p.id, { t: 'choice', title: '🔔 Qui t\'apporte les capotes ?', sub: 'Il te donne 3 canettes en plus des capotes.', opts: others.map(function (q) { return [q.id, q.n]; }) }, 30000, others[rnd(others.length)].id);
         var bq = P(bid) || others[rnd(others.length)], dn, dP = new Promise(function (r) { dn = guard(r); });
-        stopMusic(); G.view = { k: 'duo', title: '🔔 La cloche d\'Ael', sub: 'Ael sonne la cloche : il lui faut des capotes. ' + esc(bq.n) + ' court les lui apporter.', color: '#FF9F43' };
+        stopMusic(); G.view = { k: 'duo', title: '🔔 La cloche d\'Ael', sub: 'Ael sonne la cloche : il lui faut des capotes. ' + esc(bq.n) + ' court les lui apporter… et lui laisse 3 canettes.', color: '#FF9F43' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'cl', players: [{ id: p.id, name: p.n, color: p.c }, { id: bq.id, name: bq.n, color: bq.c }], onEvent: function (e) { if (e === 'end') dn(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dn(); });
-        await dP; addCans(bq, 3, 'capotes pour Ael'); addCans(p, 3, 'la cloche'); await sleep(1200); break;
+        await dP; steal(bq, p, 3, 'la cloche d\'Ael'); await sleep(1200); break;
       }
       case 'top100': {
         tourMusic();
