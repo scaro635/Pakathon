@@ -827,7 +827,7 @@
       case 'banc': {
         /* Ael s'endort sur sa case et se réveille sur un banc, entouré de crackheads */
         var dnB, dPB = new Promise(function (r) { dnB = guard(r); });
-        stopMusic(); G.view = { k: 'duo', title: '😴 Le réveil d\'Ael', sub: 'Ael s\'endort sur sa case… et se réveille sur un banc, entouré de crackheads. 6 cases en arrière, −3 canettes.', color: '#B98CFF' };
+        stopMusic(); G.view = { k: 'duo', title: '😴 Le réveil d\'Ael', sub: 'À Barcelone, Ael envoie tout le monde balader et s\'en va… il se réveille sur un banc, tabassé par des crackheads qui lui piquent sa thune. 6 cases en arrière, −3 canettes.', color: '#B98CFF' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'sl', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnB(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dnB(); });
         await dPB; p.pos = Math.max(0, p.pos - 6); addCans(p, -3, 'les crackheads du banc'); await sleep(1200); break;

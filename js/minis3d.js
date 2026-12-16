@@ -1064,19 +1064,27 @@
         else { zz.visible = false; A.m.rotation.z = 0; }
         crack.forEach(function (c, i) { if (c.m.visible && !c.tgt) return; c.m.rotation.z = c.m.visible ? Math.sin(t * 2.2 + i) * 0.08 : 0; });
       });
-      at(0, function () { clearAll(); stand(A); sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.rotation.z = 0; A.put(0, 0.6, 0.3); crack.forEach(function (c) { c.m.visible = false; }); black.visible = false; lookAt(S, 0.6, 2.2, 5.6, 0, 1.0, 0.2); });
-      at(0.8, function () { say(A, 'Bâââille… 🥱', 1.6); A.pose = 'raise'; });
-      at(2.4, function () { say(A, 'Juste 5 minutes…', 1.6); });
-      at(3.8, function () { stand(A); sleepY = 0.28; sleeping = true; ev('sad'); });
-      at(6.4, function () { black.visible = true; black.position.set(S.cam.position.x * 0.5, 1.4, 2.5); ev('whoosh'); });
-      at(7.6, function () { black.visible = false; lookAt(S, PX + 0.5, 2.1, 5.4, PX, 0.8, -0.2); sleepY = 0.82; A.put(PX + 0.1, -0.1, 0);
+      at(0, function () { clearAll(); stand(A); sleeping = false; beat = false; A.ride = 0; A.m.rotation.x = 0; A.m.rotation.z = 0; A.put(0, 0.6, 0.3); crack.forEach(function (c) { c.m.visible = false; }); black.visible = false; lookAt(S, 0.6, 2.2, 5.6, 0, 1.0, 0.2); });
+      /* Barcelone : palmiers et panneau */
+      var bcn = S.label('📍 BARCELONE', { col: '#FFD36B', h: 0.5 }); bcn.position.set(0, 2.75, -1.5);
+      [[-3.4, -1.6], [3.4, -1.4]].forEach(function (q) { add(new T.CylinderGeometry(0.1, 0.14, 2.6, 8), toon(0x8A6A44), q[0], 1.3, q[1]); for (var f = 0; f < 6; f++) { var lf = add(new T.BoxGeometry(1.1, 0.04, 0.26), toon(0x3E9B4A), q[0], 2.6, q[1]); lf.rotation.y = f / 6 * Math.PI * 2; lf.rotation.z = -0.35; lf.geometry.translate(0.5, 0, 0); } });
+      var beat = false, pows = 0;
+      S.upd.push(function (dt, t) { if (!beat) return; crack.forEach(function (c, i) { var u = c.m.userData; u.arm.rotation.z = -1.4 + Math.sin(t * 16 + i * 2) * 0.9; u.arm.rotation.x = -1.0; }); A.m.rotation.z = Math.sin(t * 22) * 0.12; });
+      function pow(d) { at(d, function () { var l = S.label(['POW !', 'BAM !', 'PAF !', '💥'][pows++ % 4], { col: '#FF4D5E', h: 0.42 }); l.position.set(PX + (Math.random() - 0.5) * 1.2, 1.6 + Math.random() * 0.6, 0.5); l.life = 0.8; l.pop = 0; bubbles.push(l); ev('boom'); }); }
+      at(0.8, function () { say(A, 'NIQUEZ VOS MÈRES, JE ME TAILLE 🖕', 2.4, '#C0306A'); xpose(A, 'shock'); ev('shout'); });
+      at(3.0, function () { stand(A); A.speed = 1.6; A.go(1.6, 1.2, 0.3); });
+      at(4.2, function () { say(A, 'Juste 5 minutes… 🥱', 1.4); });
+      at(5.2, function () { stand(A); sleepY = 0.28; sleeping = true; ev('sad'); });
+      at(7.0, function () { black.visible = true; black.position.set(S.cam.position.x * 0.5, 1.4, 2.5); ev('whoosh'); });
+      at(8.2, function () { black.visible = false; lookAt(S, PX + 0.5, 2.1, 5.4, PX, 0.8, -0.2); sleepY = 0.82; A.put(PX + 0.1, -0.1, 0);
         crack.forEach(function (c, i) { c.m.visible = true; c.put(CP[i][0], CP[i][1], faceTo(CP[i][0], CP[i][1], PX, -0.2)); }); });
-      at(8.4, function () { say(crack[0], 'Eh frérot… t\'as pas 2 balles ? 🪙', 2.0); });
-      at(10.0, function () { say(crack[1], 'Il a des canettes lui 👀', 1.8); });
-      at(11.6, function () { sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.position.y = 0; A.put(PX, 0.35, 0); xpose(A, 'shock'); say(A, 'NIQUE TA MÈRE, OÙ JE SUIS ??', 2.2, '#C0306A'); ev('shout'); });
-      at(13.6, function () { crack.forEach(function (c, i) { c.go(PX + (i - 1) * 0.7, 0.95); can(A, c, i * 0.3); }); A.pose = 'sad'; });
-      at(15.2, function () { big('−6 CASES · −3 🥫', '#FF4D5E', 2.4, 99, 0, true); ev('malus'); });
-      at(17.6, function () { ev('end'); if (opt.demo) S.replay(); });
+      at(9.0, function () { say(crack[0], 'Eh frérot… t\'as pas 2 balles ? 🪙', 1.8); });
+      at(10.6, function () { sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.position.y = 0; A.put(PX, 0.35, 0); xpose(A, 'shock'); say(A, '…OÙ JE SUIS ??', 1.4, '#C0306A'); ev('shout'); });
+      at(12.0, function () { stand(A); crack.forEach(function (c, i) { c.speed = 2.4; c.go(PX + [-0.6, 0.6, 0][i], [0.5, 0.5, -0.2][i]); }); });
+      at(12.8, function () { beat = true; A.pose = 'sad'; stars(A, 3.4); }); pow(12.9); pow(13.4); pow(13.9); pow(14.4); pow(14.9); pow(15.4);
+      at(16.0, function () { beat = false; A.m.rotation.z = 0; say(crack[1], 'Merci pour la thune 💸', 1.8); crack.forEach(function (c, i) { can(A, c, i * 0.3); }); });
+      at(17.6, function () { big('−6 CASES · −3 🥫', '#FF4D5E', 2.4, 99, 0, true); ev('malus'); crack.forEach(function (c, i) { c.speed = 2.0; c.go(PX + 5 + i, 1.5); }); });
+      at(20.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
     /* ---------- Ael : la cloche à capotes ---------- */
