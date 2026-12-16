@@ -782,16 +782,36 @@
       var emma = npc('__emma', 'Emma', '#FF6FB1', { female: true, hair: '#3A2418', hs: 'long', lips: '#D0506A', shirt: '#FF6FB1', skin: '#EAC0A0' });
       var elisa = npc('__elisa', 'Elisa', '#FFB0D0', { female: true, hair: '#8A5A34', hs: 'long', lips: '#D0506A', shirt: '#B98CFF', skin: '#F0C8A8' });
       var play2 = false;
+      /* Ael et Oscar se transforment en canards pour aller au café */
+      function mkDuck(a) {
+        var d = new T.Group(), yel = toon(0xFFD23F), yel2 = toon(0xF2B81F), org = toon(0xFF8A1F);
+        add(new T.SphereGeometry(0.42, 16, 12), yel, 0, 0.42, 0, d).scale.set(1, 0.78, 1.25);
+        add(new T.SphereGeometry(0.26, 16, 12), yel, 0, 0.92, 0.3, d);
+        add(new T.SphereGeometry(0.13, 12, 8), org, 0, 0.86, 0.58, d).scale.set(1.3, 0.45, 1.6);
+        [-1, 1].forEach(function (sd) { add(new T.SphereGeometry(0.05, 8, 6), toon(0x111116), sd * 0.13, 1.0, 0.5, d); });
+        d.userData.w = [-1, 1].map(function (sd) { var w = new T.Group(); w.position.set(sd * 0.38, 0.52, 0); d.add(w); add(new T.SphereGeometry(0.21, 10, 8), yel2, 0, -0.05, -0.05, w).scale.set(0.35, 0.8, 1.3); return w; });
+        add(new T.ConeGeometry(0.13, 0.32, 8), yel, 0, 0.58, -0.58, d).rotation.x = -2.2;
+        [-0.15, 0.15].forEach(function (x) { add(new T.BoxGeometry(0.16, 0.03, 0.22), org, x, 0.02, 0.08, d); });
+        d.visible = false; a.m.add(d); a.duck = d; return d;
+      }
+      function setDuck(a, on) { if (!!a.isDuck === on) return; a.isDuck = on; a.m.children.forEach(function (c) { if (c === a.duck) c.visible = on; else if (c !== a.tag && !c.isSay) { if (on) { c.userData.v0 = c.visible; c.visible = false; } else c.visible = c.userData.v0 !== false; } }); if (a.tag) a.tag.position.y = on ? 1.35 : 1.42; }
+      S.upd.push(function (dt, t) { [A, B].forEach(function (a, i) { if (!a || !a.isDuck) return; var mv = a.tgt && a.m.position.distanceTo(a.tgt) > 0.05; a.duck.rotation.z = mv ? Math.sin(t * 14 + i) * 0.18 : 0; a.duck.position.y = mv ? Math.abs(Math.sin(t * 14 + i)) * 0.08 : 0; a.duck.userData.w.forEach(function (w, k) { w.rotation.z = (k ? -1 : 1) * (play2 ? 0.5 + Math.sin(t * 20) * 0.5 : mv ? 0.3 + Math.sin(t * 18) * 0.3 : 0.1); }); }); });
       S.upd.push(function (dt, t) { if (!play2) return; rods.forEach(function (r, i) { r.rotation.z = Math.sin(t * 11 + i) * 0.9; }); bfBall.position.x = Math.sin(t * 3.3) * 0.75; bfBall.position.z = Math.sin(t * 5.1) * 0.38; });
-      at(0, function () { clearAll(); play2 = false; [A, B, emma, elisa].forEach(stand); A.put(-2.5, 0.8, 0.4); B.put(-1.3, 0.8, -0.4); emma.put(4.9, -1.0, -0.9); elisa.put(5.5, 0.9, -1.2); A.speed = B.speed = 2.4; });
-      at(0.9, function () { xpose(emma, 'wave'); xpose(elisa, 'wave'); say(emma, 'Les gars, venez !', 2.0); ev('chime'); });
+      mkDuck(A); mkDuck(B);
+      at(0, function () { clearAll(); play2 = false; setDuck(A, false); setDuck(B, false); [A, B, emma, elisa].forEach(stand); A.put(-2.5, 0.8, 0.4); B.put(-1.3, 0.8, -0.4); emma.put(4.9, -1.0, -0.9); elisa.put(5.5, 0.9, -1.2); A.speed = B.speed = 2.0; });
+      at(0.9, function () { xpose(emma, 'wave'); xpose(elisa, 'wave'); say(emma, 'Les gars, venez au café !', 2.0); ev('chime'); });
       at(2.4, function () { say(elisa, 'On fait un 2v2 !', 1.9); });
-      at(3.6, function () { say(A, 'Bon… on y va', 1.6); });
-      at(4.4, function () { A.go(1.3, -0.4, Math.PI / 2); B.go(3.9, -0.4, -Math.PI / 2); stand(emma); stand(elisa); emma.go(1.3, -1.6, Math.PI / 2); elisa.go(3.9, -1.6, -Math.PI / 2); emma.speed = elisa.speed = 2; });
-      at(7.4, function () { play2 = true; [A, B, emma, elisa].forEach(function (x) { xpose(x, 'beg'); }); big('2 V 2', '#FF3E8A', 3.0, 3); ev('goal'); });
-      at(9.2, function () { ev('goal'); say(emma, 'BUUUT !', 1.2); });
-      at(11.0, function () { big('BLOQUÉS UN TOUR 🔒', '#FF9F43', 2.2, 99, 0, true); ev('malus'); });
-      at(14.4, function () { ev('end'); if (opt.demo) S.replay(); });
+      at(3.6, function () { say(A, 'On arrive…', 1.4); xpose(A, 'shock'); xpose(B, 'shock'); });
+      at(4.6, function () { [A, B].forEach(function (a) { poof(a.m.position.x, 0.8, a.m.position.z, 0xFFE14D, 10); }); ev('morph'); ev('canard'); });
+      at(4.8, function () { stand(A); stand(B); setDuck(A, true); setDuck(B, true); });
+      at(5.4, function () { say(A, 'COIN COIN 🦆', 1.6); });
+      at(6.0, function () { say(B, 'COIN ! 🦆', 1.4); A.go(1.3, -0.4, Math.PI / 2); B.go(3.9, -0.4, -Math.PI / 2); stand(emma); stand(elisa); emma.go(1.3, -1.6, Math.PI / 2); elisa.go(3.9, -1.6, -Math.PI / 2); emma.speed = elisa.speed = 2; });
+      at(8.2, function () { say(elisa, 'Trop mignons 😍', 1.6); });
+      at(9.6, function () { play2 = true; [emma, elisa].forEach(function (x) { xpose(x, 'beg'); }); big('2 V 2', '#FF3E8A', 3.0, 3); ev('goal'); });
+      at(11.4, function () { ev('goal'); say(emma, 'BUUUT !', 1.2); });
+      at(12.0, function () { say(A, 'COIN COIN !!', 1.2); });
+      at(13.2, function () { big('BLOQUÉS UN TOUR 🔒', '#FF9F43', 2.2, 99, 0, true); ev('malus'); });
+      at(16.6, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
     /* ---------- Oscar + Julien : le lapin ---------- */
@@ -862,28 +882,29 @@
     /* ---------- Eden : elle t'attire derrière un immeuble et te soutire tes canettes ---------- */
     if (kind === 'ed') {
       street(); tile(-2.2, 0.6, 0xFF4D5E, '');
-      A = S.actor(A0);
-      var nC = Math.max(1, Math.min(9, 3 * (opt.n || 1)));
+      var grp = (opt.players || []).slice(0, 5).map(function (q) { return S.actor(q); }); A = grp[0];
       var bld = shop(2.6, -1.0, 3.0, 3.2, 1.6, 0xB98C6A, '', '');
       var eden = npc('__eden', 'Eden', '#C0283A', { female: true, hair: '#1A1010', hs: 'long', lips: '#C0283A', shirt: '#C0283A', skin: '#E8B894' });
       var shake = 0;
       S.upd.push(function (dt, t) { if (shake > 0) { shake -= dt; bld.rotation.z = Math.sin(t * 40) * 0.015; bld.position.x = 2.6 + Math.sin(t * 33) * 0.04; } else { bld.rotation.z = 0; bld.position.x = 2.6; } });
       function peach(x, y, d) { at(d, function () { var l = S.label('🍑', { h: 0.55, stroke: false }); l.position.set(x, y, -1.2); l.life = 1.6; l.pop = 0; bubbles.push(l); ev('boom'); }); }
-      at(0, function () { clearAll(); stand(A); stand(eden); shake = 0; A.put(-2.2, 0.6, 0.3); eden.put(4.5, 0.2, -0.6); A.speed = eden.speed = 2.6; });
-      at(0.8, function () { xpose(eden, 'wave'); say(eden, 'Psst… viens derrière 😏', 2.2, '#C0306A'); ev('chime'); });
-      at(2.8, function () { say(A, 'Moi ??', 1.2); xpose(A, 'shock'); });
-      at(3.8, function () { stand(A); stand(eden); A.go(4.4, 0.5); eden.go(4.8, -2.5); });
+      var spot = [[-2.2, 0.6], [-3.1, 1.3], [-1.3, 1.4], [-3.2, 0.0], [-1.2, -0.1]];
+      function each(f) { grp.forEach(function (a, i) { f(a, i, i * 0.35); }); }
+      at(0, function () { clearAll(); stand(eden); shake = 0; each(function (a, i) { stand(a); a.m.visible = true; a.put(spot[i][0], spot[i][1], 0.3); a.speed = 2.6; }); eden.put(4.5, 0.2, -0.6); eden.speed = 2.6; });
+      at(0.8, function () { xpose(eden, 'wave'); say(eden, 'Psst… vous trois, venez derrière 😏', 2.4, '#C0306A'); ev('chime'); });
+      at(2.8, function () { say(grp[0], 'Nous ??', 1.2); each(function (a) { xpose(a, 'shock'); }); });
+      at(3.8, function () { each(function (a) { stand(a); }); eden.go(4.8, -2.5); each(function (a, i, d) { setTimeout(function () { if (S.alive) a.go(4.4, 0.5); }, d * 1000); }); });
       at(5.0, function () { eden.go(3.6, -2.8); });
-      at(5.9, function () { A.go(4.8, -2.4); });
-      at(6.9, function () { A.go(2.8, -2.7); });
-      at(7.6, function () { shake = 3.0; big('3 QUEUES !', '#FF4D5E', 2.6, 2.8); ev('shout'); });
-      peach(1.6, 3.6, 7.9); peach(2.7, 3.9, 8.5); peach(3.6, 3.5, 9.1);
-      at(10.6, function () { A.go(4.8, -2.4); eden.go(4.9, -1.9); });
-      at(11.5, function () { A.go(4.4, 0.5); eden.go(4.0, 0.2, -0.6); });
-      at(12.5, function () { A.go(0.6, 0.6, -0.3); A.speed = 1.8; });
-      at(13.6, function () { stand(A); A.pose = 'sad'; xpose(eden, 'wave'); say(eden, 'Merci bébé 💋', 2.0, '#C0306A'); for (var i = 0; i < nC; i++) can(A, eden, i * 0.22); });
-      at(15.4, function () { big('−' + (3 * (opt.n || 1)) + ' 🥫', '#FF4D5E', 2.3, 99, 0, true); ev('perte'); });
-      at(18.0, function () { ev('end'); if (opt.demo) S.replay(); });
+      at(5.9, function () { each(function (a, i, d) { setTimeout(function () { if (S.alive) a.go(4.8, -2.4); }, d * 1000); }); });
+      at(6.9, function () { each(function (a, i, d) { setTimeout(function () { if (S.alive) a.go(2.8 + (i % 2) * 0.5, -2.7 - (i > 1 ? 0.4 : 0)); }, d * 1000); }); });
+      at(8.2, function () { shake = 3.0; big('3 QUEUES !', '#FF4D5E', 2.6, 2.8); ev('shout'); });
+      peach(1.6, 3.6, 8.5); peach(2.7, 3.9, 9.1); peach(3.6, 3.5, 9.7);
+      at(11.2, function () { eden.go(4.9, -1.9); each(function (a, i, d) { setTimeout(function () { if (S.alive) a.go(4.8, -2.4); }, d * 1000); }); });
+      at(12.4, function () { eden.go(4.0, 0.2, -0.6); each(function (a, i, d) { setTimeout(function () { if (S.alive) a.go(4.4, 0.5); }, d * 1000); }); });
+      at(13.6, function () { each(function (a, i, d) { setTimeout(function () { if (S.alive) { a.speed = 2.6; a.go(spot[i][0] + 0.6, spot[i][1], 0.4); } }, d * 1000); }); });
+      at(15.6, function () { each(function (a) { stand(a); a.pose = 'sad'; }); xpose(eden, 'wave'); say(eden, 'Merci les bébés 💋', 2.0, '#C0306A'); each(function (a, i) { for (var k = 0; k < 3; k++) can(a, eden, i * 0.5 + k * 0.15); }); });
+      at(17.6, function () { big('−3 🥫 CHACUN', '#FF4D5E', 2.3, 99, 0, true); ev('perte'); });
+      at(20.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
     /* ---------- Lancelot + Raphael : le salon de massage ---------- */

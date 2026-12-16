@@ -21,7 +21,7 @@
   function d6() { return 1 + rnd(6); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
-  function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src + (window.PAKA_V ? '?v=' + window.PAKA_V : ''); s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 
   /* ================= données du jeu ================= */
   var ROSTER = [['Raphael', '#FF3E8A'], ['Bilal', '#2ECC71'], ['Julien', '#4DA3FF'], ['Lancelot', '#FFD36B'], ['Oscar', '#A8ABC4'], ['Ael', '#FF9F43'], ['Yohan', '#3EE6E0']];
@@ -591,23 +591,27 @@
     } else dice = [d6()];
     G.view = { k: 'dice', who: p.id, vals: dice, note: note }; changed(); sfx('dice');
     await sleep(1900);
-    var threes = dice.filter(function (n) { return n === 3; }).length;
-    if (threes) await eden(p, threes);
     await move(p, dice.reduce(function (a, b) { return a + b; }, 0));
     G.view = { k: 'board', who: p.id }; showBoard(p); tourMusic(); changed();
     await sleep(1400);
   }
   function numPick(title) { return { t: 'choice', title: title, opts: [1, 2, 3, 4, 5, 6].map(function (n) { return [n, String(n)]; }), cols: 3 }; }
 
-  async function eden(p, n) {
+  /* Eden : quand 3 joueurs (ou plus) se retrouvent sur la même case, une fois par tour au maximum */
+  async function edenCheck(p) {
+    var grp = G.players.filter(function (q) { return q.pos === p.pos; });
+    if (p.pos <= 0 || p.pos >= END || grp.length < 3 || G.edenR === G.round) return;
+    G.edenR = G.round;
+    grp = [p].concat(grp.filter(function (q) { return q !== p; }));
+    var names = grp.map(function (q) { return esc(q.n); }), list = names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1];
     stopMusic(); var done, endP = new Promise(function (r) { done = guard(r); });
-    G.view = { k: 'duo', title: '🍑 Eden · 3 queues', sub: 'Eden attire ' + esc(p.n) + ' derrière un immeuble… −' + (3 * n) + ' canettes.', color: '#FF4D5E' };
-    mount3d({ mode: 'mini', kind: 'duo', duo: 'ed', n: n, players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') done(); else if (e !== 'ready') sfx(e); } });
+    G.view = { k: 'duo', title: '🍑 Eden · 3 queues', sub: list + ' sont sur la même case… Eden les attire derrière un immeuble. −3 canettes chacun.', color: '#FF4D5E' };
+    mount3d({ mode: 'mini', kind: 'duo', duo: 'ed', players: grp.map(function (q) { return { id: q.id, name: q.n, color: q.c }; }), onEvent: function (e) { if (e === 'end') done(); else if (e !== 'ready') sfx(e); } });
     changed(); wait(30000, function () { done(); });
     sfx('dice'); await needMusic('eden');
     if (window.PakaSFX) window.PakaSFX.music('eden', true, 1.1);
     await endP; stopMusic();
-    addCans(p, -3 * n, 'Eden'); await sleep(1200);
+    grp.forEach(function (q) { addCans(q, -3, 'Eden'); }); await sleep(1200);
     G.view = { k: 'board', who: p.id }; showBoard(p); changed();
     tourMusic();
   }
@@ -652,6 +656,7 @@
     else if (t === 'rouge') addCans(p, -1, 'case rouge');
     else if (t === 'surprise') await mystery(p);
     await testerCheck(p);
+    await edenCheck(p);
   }
   /* ---------- duos sur la même case (une fois par partie chacun) ---------- */
   var DUOS = [
@@ -671,7 +676,8 @@
       var h = duoScene('ba', A, B, '📱 Le prank de Lucie Chapouillé', 'Ael se transforme en Lucie Chapouillé pour prank Bilal. Perte d\'aura partagée : −3 canettes chacun.', '#B98CFF');
       await h.end; addCans(A, -3, 'aura perdue'); addCans(B, -3, 'aura perdue'); } },
     { a: 'Ael', b: 'Oscar', run: async function (A, B) {
-      var h = duoScene('ao', A, B, '💑 Le 2v2', 'Emma (la meuf d\'Ael) et Elisa (la meuf d\'Oscar) les appellent au café pour un 2v2. Bloqués pendant un tour.', '#FF3E8A');
+      needMusic('canard');
+      var h = duoScene('ao', A, B, '🦆 Le 2v2', 'Emma (la meuf d\'Ael) et Elisa (la meuf d\'Oscar) les appellent au café : ils se transforment en canards pour y aller. 2v2, bloqués pendant un tour.', '#FF3E8A');
       await h.end; block([A, B], 'le 2v2 avec Emma et Elisa'); } },
     { a: 'Oscar', b: 'Julien', run: async function (A, B) {
       var h = duoScene('oj', A, B, '🐇 Un lapin !', 'Un lapin passe à côté d\'Oscar et Julien. Ils le poursuivent : 6 cases en arrière pour les deux.', '#7BE36B');
@@ -687,7 +693,7 @@
     var h = {}, r1, r2;
     h.ready = new Promise(function (r) { r1 = guard(r); }); h.end = new Promise(function (r) { r2 = guard(r); });
     G.view = { k: 'duo', title: title, sub: sub, color: color };
-    mount3d({ mode: 'mini', kind: 'duo', duo: code, players: [{ id: A.id, name: A.n, color: A.c }, { id: B.id, name: B.n, color: B.c }], onEvent: function (n) { if (n === 'ready') r1(); else if (n === 'end') r2(); else if (n === 'massage') music('massage', true, 1); else sfx(n); } });
+    mount3d({ mode: 'mini', kind: 'duo', duo: code, players: [{ id: A.id, name: A.n, color: A.c }, { id: B.id, name: B.n, color: B.c }], onEvent: function (n) { if (n === 'ready') r1(); else if (n === 'end') r2(); else if (n === 'massage') music('massage', true, 1); else if (n === 'canard') music('canard', true, 1); else sfx(n); } });
     changed(); wait(14000, function () { r1(); }); wait(40000, function () { r2(); });
     return h;
   }
@@ -737,6 +743,14 @@
   }
 
   /* ---------- cases mystère ---------- */
+  /* Hortense écrit à Julien avant qu'il se transforme en canard */
+  async function hortenseMsg(p) {
+    G.view = { k: 'card', icon: '📱', title: 'Nouveau message', sub: '<div style="display:inline-block;text-align:left;background:#F2EFE6;color:#07080F;border-radius:18px 18px 18px 4px;padding:.7em 1.1em;margin-top:.4em;font-size:1.25em;max-width:24em"><b style="color:#FF3E8A">Hortense 💦</b><br>Julien, pool party chez moi ce soir 🏊‍♀️ Ramène ta bouée canard 🦆</div>', dim: false }; changed();
+    sfx('buzz');
+    if (G.claims[p.id]) await askT(p.id, { t: 'choice', title: '📱 Hortense 💦', sub: 'Julien, pool party chez moi ce soir 🏊‍♀️ Ramène ta bouée canard 🦆', opts: [['ok', 'J\'arrive 🦆', 0, 1]] }, 7000, 'ok');
+    else await sleep(4500);
+    await sleep(400);
+  }
   function myst3d(p, ev, other) {
     return new Promise(function (res) {
       var ep0 = EP; res = guard(res);
@@ -788,7 +802,7 @@
         var near = others.slice().sort(function (a, b) { return Math.abs(a.pos - p.pos) - Math.abs(b.pos - p.pos); })[0];
         await myst3d(p, ev, near); steal(near, p, 5, 'onde de choc'); break;
       }
-      case 'pool': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'pool party'); break;
+      case 'pool': await hortenseMsg(p); await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'pool party'); break;
       case 'top100': {
         tourMusic();
         G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Lancelot', sub: 'Entre 0 et 100. Tu sauras après à quoi il sert.', dim: true }; changed();
