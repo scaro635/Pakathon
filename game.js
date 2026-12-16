@@ -860,6 +860,13 @@
     V.until = 0; V.go = true; changed(); sfx('countdown'); await sleep(1200);
   }
   var rulesGo = null;
+  /* Blind Test : les sons tournent d'une question à l'autre (1 : musique du chrono, 2 : jingle de 2 s, 3 : à venir) */
+  var QUIZ_SND = [['seconds', false, 0.5], ['bt2', true, 0.9], ['bt3', false, 0.6]];
+  var QUIZ_HAVE = ['seconds', 'bt2']; // ajouter 'bt3' quand le 3e son sera là
+  function quizMusic(i) {
+    var l = QUIZ_SND.filter(function (m) { return QUIZ_HAVE.indexOf(m[0]) >= 0; }), m = l[i % l.length];
+    stopMusic(); music(m[0], m[1], m[2]);
+  }
   async function runMini(g) {
     G.msg = g[1];
     await rulesIntro(g);
@@ -957,7 +964,7 @@
   MG.raciste = async function () {
     var score = {}; ids().forEach(function (id) { score[id] = 0; }); mini3d('quiz');
     for (var i = 0; i < QUIZ.length; i++) {
-      var q = QUIZ[i], V = { k: 'quiz', i: i, q: q, voted: [], reveal: null, score: score, until: Date.now() + 15000 }; G.view = V; changed(); music('seconds', false, 0.5);
+      var q = QUIZ[i], V = { k: 'quiz', i: i, q: q, voted: [], reveal: null, score: score, until: Date.now() + 15000 }; G.view = V; changed(); quizMusic(i);
       var ans = {};
       await askAll(ids(), { t: 'choice', title: 'Question ' + (10 - i) + ' · ' + q[0], opts: [['A', 'A · ' + q[1]], ['B', 'B · ' + q[2]]] }, 15000, null, function (id, v) { if (v) { ans[id] = v; V.voted.push(id); changed(); } });
       var A = Object.keys(ans).filter(function (id) { return ans[id] === 'A'; }), B = Object.keys(ans).filter(function (id) { return ans[id] === 'B'; });
