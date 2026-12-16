@@ -883,7 +883,7 @@
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
-    raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.', 'Dernière question : Mbappé ou Yohan ? Bonne réponse +1, mauvaise réponse −2.'], null],
+    raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
     unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
     piscine: ['🚣', ['Chacun pilote sa barque avec le joystick de son téléphone.', 'FONCER : charge une barque pour la jeter à l\'eau.', 'Au bout de 45 s, Hortense fait des vagues. Le dernier à flot gagne.'], null]
   };
