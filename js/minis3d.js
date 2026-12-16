@@ -1005,6 +1005,44 @@
       at(16.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
+    /* ---------- Bilal : DJ Schneck mixe, ses fans l'emportent ---------- */
+    if (kind === 'dj') {
+      street(); tile(-1.0, 0.6, 0x2ECC71, ''); A = S.actor(A0);
+      /* la table de mix */
+      var deck = new T.Group(); deck.position.set(-1.0, 0, 0.95); scene.add(deck);
+      add(new T.BoxGeometry(1.7, 0.9, 0.55), toon(0x15151C), 0, 0.45, 0, deck);
+      var front = S.label('DJ SCHNECK', { col: '#3EE6E0', h: 0.16 }); deck.add(front); front.position.set(0, 0.5, 0.29);
+      var discs = [-0.5, 0.5].map(function (x) { var g = new T.Group(); g.position.set(x, 0.92, 0); deck.add(g); add(new T.CylinderGeometry(0.24, 0.24, 0.03, 24), toon(0x0E0E12), 0, 0, 0, g); add(new T.BoxGeometry(0.06, 0.035, 0.2), toon(0xFF3E8A), 0.12, 0.005, 0, g); return g; });
+      add(new T.BoxGeometry(0.34, 0.05, 0.3), toon(0x2A2D48), 0, 0.93, 0, deck);
+      /* casque sur la tête de Bilal */
+      var phones = new T.Group(); add(new T.TorusGeometry(0.27, 0.035, 8, 20, Math.PI), toon(0x111116), 0, 0, 0, phones); [-1, 1].forEach(function (sd) { add(new T.CylinderGeometry(0.09, 0.09, 0.08, 14), toon(0xFF3E8A), sd * 0.27, -0.02, 0, phones).rotation.z = Math.PI / 2; });
+      A.m.add(phones); phones.position.set(0, 1.08, 0);
+      var lights = [0xFF3E8A, 0x3EE6E0, 0xFFD36B].map(function (c, i) { var l = new T.PointLight(c, 0, 8); l.position.set(-3 + i * 2, 3, 2); scene.add(l); return l; });
+      var FANS = [['#E8B894', '#3A2418', 'long', true, '#FF6FB1'], ['#C08A5E', '#15100E', 'buzz', false, '#4DA3FF'], ['#F0C8AA', '#8A5A34', 'long', true, '#B98CFF'], ['#A87350', '#17110E', 'curly', false, '#FFD36B'], ['#EAC0A0', '#2A1C14', 'fringe', false, '#FF9F43'], ['#D8B8A0', '#F3D36B', 'long', true, '#7BE36B']];
+      var fans = FANS.map(function (f, i) { var a = npc('__fan' + i, '', '#ffffff', { skin: f[0], hair: f[1], hs: f[2], female: f[3], shirt: f[4], mouth: 'smile', lips: f[3] ? '#D0506A' : undefined }, { tag: false }); a.speed = 2.4; return a; });
+      var FP = [[-3.2, 1.9], [-2.4, 2.4], [0.4, 2.4], [1.2, 1.9], [-3.0, 3.0], [1.0, 3.0]];
+      var party = false, lifted = false, notes = 0;
+      S.upd.push(function (dt, t) {
+        discs.forEach(function (d) { d.rotation.y += dt * (party ? 6 : 0); });
+        lights.forEach(function (l, i) { l.intensity = party ? 1.2 + Math.sin(t * 8 + i * 2) * 1.0 : 0; });
+        if (party && !lifted) { var u = A.m.userData; u.arm.rotation.z = -1.3 + Math.sin(t * 9) * 0.25; u.arm.rotation.x = -0.8; u.armL.rotation.z = 2.4; u.head.rotation.x = Math.sin(t * 9) * 0.15; }
+        if (lifted) { var cx = 0, cz = 0, live = fans.slice(0, 4); live.forEach(function (f) { cx += f.m.position.x; cz += f.m.position.z; }); cx /= live.length; cz /= live.length;
+          A.m.position.set(cx, 1.55 + Math.sin(t * 6) * 0.08, cz); A.m.rotation.z = Math.PI / 2; A.m.rotation.y = 0; A.face = 0; live.forEach(function (f) { var u2 = f.m.userData; u2.arm.rotation.z = -2.9; u2.armL.rotation.z = 2.9; }); }
+      });
+      function note(d) { at(d, function () { var l = S.label(['🎵', '🎶', '🔊'][notes++ % 3], { h: 0.4, stroke: false }); l.position.set(-1.0 + (Math.random() - 0.5) * 1.6, 2.2 + Math.random() * 0.6, 0.9); l.life = 1.2; l.pop = 0; bubbles.push(l); }); }
+      at(0, function () { clearAll(); stand(A); party = lifted = false; A.ride = 0; A.m.rotation.z = 0; A.put(-1.0, 0.45, 0); fans.forEach(function (f, i) { stand(f); f.m.visible = true; f.put(FP[i][0] - 4.5, FP[i][1], 0); f.speed = 3.2; }); });
+      at(0.6, function () { say(A, 'Yo yo yo… DJ SCHNECK dans la place 🎧', 2.2); });
+      at(2.4, function () { party = true; ev('dj'); fans.forEach(function (f, i) { f.go(FP[i][0], FP[i][1], Math.PI); }); });
+      for (var nn = 0; nn < 10; nn++) note(2.8 + nn * 0.7);
+      at(5.0, function () { fans.forEach(function (f) { f.pose = 'jump'; }); say(fans[0], 'DJ SCHNECK !! 😍', 1.8, '#C0306A'); });
+      at(7.0, function () { say(fans[3], 'ENCORE UN SON !!', 1.6); });
+      at(8.6, function () { fans.forEach(function (f) { stand(f); }); fans.slice(0, 4).forEach(function (f, i) { f.speed = 3.0; f.go(-1.9 + i * 0.55, 0.05 + (i % 2) * 0.3); }); say(A, 'Eh eh, doucement !', 1.4); });
+      at(9.8, function () { lifted = true; ev('whoosh'); say(fans[1], 'ON L\'EMMÈNE !!', 1.6); });
+      at(10.6, function () { fans.forEach(function (f, i) { f.speed = 2.2; f.go(6.5 + (i % 3) * 0.4, 0.3 + (i % 2) * 0.5, -Math.PI / 2); }); });
+      at(13.2, function () { big('+3 CASES 🎧', '#7BE36B', 2.4, 99, 0, true); ev('plus'); });
+      at(15.6, function () { ev('end'); if (opt.demo) S.replay(); });
+    }
+
     /* ---------- Ael : il s'endort et se réveille sur un banc, entouré de crackheads ---------- */
     if (kind === 'sl') {
       street(); tile(0, 0.6, 0xFF4D5E, ''); A = S.actor(A0);
@@ -1084,7 +1122,7 @@
     S.demoPick = function () { if (!S.alive) return; demoN++; var r = demoN % 3 === 1 ? { a: 'p', b: 'p' } : { a: 'pfc'[demoN % 3], b: 'pfc'[(demoN + 2) % 3] }; r.r = 'demo' + demoN; reveal(r); };
     S.replay = function () { setTimeout(function () { if (!S.alive) return; reset(); }, 400); };
     S.upd.push(function (dt) { fire(dt); });
-    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
+    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
     S.start();
     return {
       sync: function (v) {

@@ -33,7 +33,7 @@
   var DRINKS = { pinte: ['🍺 Double Pinte', 'tu lances 2 dés', 5], pastis: ['🥃 Pastis', 'tu choisis ton chiffre', 8], mojito: ['🍹 Mojito', 'tu échanges ta place', 12] };
   var MYST = {
     Raphael: { bonus: 'charles', defi: 'perruque', malus: 'afida' },
-    Bilal: { bonus: 'cameleon', defi: 'tour', malus: 'police' },
+    Bilal: { bonus: 'djschneck', defi: 'tour', malus: 'police' },
     Lancelot: { bonus: 'chienfou', defi: 'top100', malus: 'fomo' },
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
     Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
@@ -787,7 +787,14 @@
       case 'charles': await myst3d(p, ev); addCans(p, 6, 'Charles Traiteur'); break;
       case 'perruque': await myst3d(p, ev); tourMusic(); await validate(p, 'Raphael a mis un truc sur sa tête à temps ?'); break;
       case 'afida': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -4, 'le taxi d\'Afida'); break;
-      case 'cameleon': await myst3d(p, ev); p.pos = Math.min(END - 1, p.pos + 3); toast('🦎 ' + esc(p.n) + ' avance de 3 cases'); break;
+      case 'djschneck': {
+        /* DJ Schneck mixe sur sa case, ses fans l'emportent 3 cases plus loin (même son que l'ancien caméléon) */
+        var dnD, dPD = new Promise(function (r) { dnD = guard(r); }); needMusic('bilalcam');
+        stopMusic(); G.view = { k: 'duo', title: '🎧 DJ Schneck', sub: 'Bilal mixe sur sa case… et ses fans l\'emportent 3 cases plus loin.', color: '#2ECC71' };
+        mount3d({ mode: 'mini', kind: 'duo', duo: 'dj', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnD(); else if (e === 'dj') music('bilalcam', true, 1); else if (e !== 'ready') sfx(e); } });
+        changed(); wait(30000, function () { dnD(); });
+        await dPD; stopMusic(); p.pos = Math.min(END - 1, p.pos + 3); toast('🎧 ' + esc(p.n) + ' avance de 3 cases'); await sleep(800); break;
+      }
       case 'police': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'contrôle de police'); break;
       case 'chienfou': {
         var rich = others.slice().sort(function (a, b) { return b.cans - a.cans; })[0];
