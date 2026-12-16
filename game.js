@@ -36,7 +36,7 @@
     Bilal: { bonus: 'cameleon', defi: 'tour', malus: 'police' },
     Lancelot: { bonus: 'chienfou', defi: 'top100', malus: 'fomo' },
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
-    Oscar: { bonus: 'boubou', defi: 'lisse', malus: 'tentatrices' },
+    Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
     Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' }
   };
   var MYST_MUSIC = { charles: ['appear', 'charles', true], afida: ['ask', 'afida', true], cameleon: ['cham', 'bilalcam', true], police: ['siren', 'police', false], ronfle: ['sleep', 'ronfle', true], chienfou: ['bark', 'chien', true], fomo: ['buzz', 'fomo', true], boubou: ['robe', 'boubou', false], youssef: ['invoke', 'youssef', true], baby: ['scoot', 'baby', true, 0.9], pool: ['buzz', 'canard', true] };
@@ -425,7 +425,7 @@
       var p = P(v.who);
       return fullCard('<div class="pill" style="display:inline-block;color:#FF9F43;margin-bottom:.6em">Défi IRL · à faire en vrai</div><div class="rowc">' + av(p) + '<b class="h2">' + esc(p.n) + '</b></div>' +
         '<div class="h1" style="color:#FF9F43;margin:.3em 0">' + esc(v.title) + '</div>' + v.lines.map(function (l, i) { return '<div class="sub">' + (i + 1) + '. ' + esc(l) + '</div>'; }).join('') +
-        '<div class="sub muted" style="margin-top:.8em">Le groupe valide · raté = −3 canettes</div>');
+        (v.voted ? '<div class="sub" style="margin-top:.8em;color:#3EE6E0">' + v.voted.length + ' / ' + v.n + ' ont noté sur leur téléphone</div>' : '<div class="sub muted" style="margin-top:.8em">Le groupe valide · raté = −3 canettes</div>'));
     },
     shop: function (v) {
       var p = P(v.who);
@@ -803,6 +803,19 @@
         await myst3d(p, ev, near); steal(near, p, 5, 'onde de choc'); break;
       }
       case 'pool': await hortenseMsg(p); await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'pool party'); break;
+      case 'check': {
+        /* Check humide : Oscar checke tout le monde, chacun note la moiteur sur son téléphone */
+        tourMusic();
+        var MOIST = [[1, '🏜️ 1 · Sec comme le désert'], [2, '🙂 2 · Ça passe'], [3, '😐 3 · Un peu moite'], [4, '😖 4 · Bien humide'], [5, '💦 5 · Une piscine']];
+        var votes = {}, Vc = { k: 'defi', who: p.id, title: 'Check humide', lines: ['Oscar fait un check ou serre la main de chaque joueur.', 'Chacun note la moiteur de ses mains sur son téléphone, de 1 à 5.', 'Moyenne au-dessus de 3 : raté, −3 canettes.'], voted: [], n: others.length };
+        G.view = Vc; changed();
+        await askAll(others.map(function (q) { return q.id; }), { t: 'choice', title: '🤝 Check humide', sub: 'Une fois le check fait : les mains d\'Oscar, c\'était comment ?', opts: MOIST.map(function (m) { return [m[0], m[1]]; }) }, 90000, null, function (id, v) { if (v != null) { votes[id] = +v; Vc.voted.push(id); changed(); } });
+        var ks = Object.keys(votes), avg = ks.length ? ks.reduce(function (a, k) { return a + votes[k]; }, 0) / ks.length : 0, fail = avg > 3;
+        G.view = { k: 'card', icon: fail ? '💦' : '🤝', title: 'Moiteur : ' + avg.toFixed(1).replace('.', ',') + ' / 5', color: fail ? '#FF4D5E' : '#7BE36B', dim: true,
+          sub: ks.map(function (k) { return esc(P(k).n) + ' : ' + votes[k]; }).join(' · ') + '<br><b>' + (fail ? 'Trop moite ! Oscar −3 canettes' : 'Ça passe, Oscar s\'en sort') + '</b>' }; changed();
+        if (fail) addCans(p, -3, 'check humide'); else { sfx('right'); toast('✅ ' + esc(p.n) + ' a réussi son défi', 'plus'); }
+        await sleep(4500); break;
+      }
       case 'top100': {
         tourMusic();
         G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Lancelot', sub: 'Entre 0 et 100. Tu sauras après à quoi il sert.', dim: true }; changed();
