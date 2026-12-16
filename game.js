@@ -38,7 +38,7 @@
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
     Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
     Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' },
-    Ael: { bonus: 'cloche' }
+    Ael: { bonus: 'cloche', malus: 'banc' }
   };
   var MYST_MUSIC = { charles: ['appear', 'charles', true], afida: ['ask', 'afida', true], cameleon: ['cham', 'bilalcam', true], police: ['siren', 'police', false], ronfle: ['sleep', 'ronfle', true], chienfou: ['bark', 'chien', true], fomo: ['buzz', 'fomo', true], boubou: ['robe', 'boubou', false], youssef: ['invoke', 'youssef', true], baby: ['scoot', 'baby', true, 0.9], pool: ['buzz', 'canard', true] };
   var MYST_SND = { ruben: 'chime', pucker: 'chime', nope: 'shout', smack: 'clink', safe: 'sad', duck: 'morph', cham: 'morph', pick: 'stamp', run: 'whoosh', gain: 'plus', siren: 'siren', stop: 'shout', protest: 'mumble', drive: 'engine', drop: 'can', leave: 'engine', buzz: 'buzz', go: 'shout', splash: 'splash', tiny: 'sad', announce: 'shout', bite0: 'bark', robe: 'invoke', mamie: 'chime', circle: 'chime', cam: 'siren', flee: 'engine', talk: 'chime', car: 'engine', shout: 'honk', wig: 'right', win: 'fanfare', lose: 'malus', ring: 'ring', taxi: 'honk', appear: 'chime', love: 'chime', scoot: 'honk', grab: 'shout', chase: 'whoosh' };
@@ -816,6 +816,14 @@
           sub: ks.map(function (k) { return esc(P(k).n) + ' : ' + votes[k]; }).join(' · ') + '<br><b>' + (fail ? 'Trop moite ! Oscar −3 canettes' : 'Ça passe, Oscar s\'en sort') + '</b>' }; changed();
         if (fail) addCans(p, -3, 'check humide'); else { sfx('right'); toast('✅ ' + esc(p.n) + ' a réussi son défi', 'plus'); }
         await sleep(4500); break;
+      }
+      case 'banc': {
+        /* Ael s'endort sur sa case et se réveille sur un banc, entouré de crackheads */
+        var dnB, dPB = new Promise(function (r) { dnB = guard(r); });
+        stopMusic(); G.view = { k: 'duo', title: '😴 Le réveil d\'Ael', sub: 'Ael s\'endort sur sa case… et se réveille sur un banc, entouré de crackheads. 6 cases en arrière, −3 canettes.', color: '#B98CFF' };
+        mount3d({ mode: 'mini', kind: 'duo', duo: 'sl', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnB(); else if (e !== 'ready') sfx(e); } });
+        changed(); wait(30000, function () { dnB(); });
+        await dPB; p.pos = Math.max(0, p.pos - 6); addCans(p, -3, 'les crackheads du banc'); await sleep(1200); break;
       }
       case 'cloche': {
         /* Ael sonne la cloche pour des capotes : il choisit qui lui en apporte */

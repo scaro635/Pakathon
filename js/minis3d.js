@@ -1005,6 +1005,42 @@
       at(16.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
+    /* ---------- Ael : il s'endort et se réveille sur un banc, entouré de crackheads ---------- */
+    if (kind === 'sl') {
+      street(); tile(0, 0.6, 0xFF4D5E, ''); A = S.actor(A0);
+      var PX = 20;
+      S.plane(14, 10, toon(0x2E4A2E), PX, 0.02, 0, -Math.PI / 2).receiveShadow = true;
+      tree(PX - 4, -3, 1.1); tree(PX + 4.2, -2.6, 0.9); tree(PX + 5, 1.5, 1.0); bush(PX - 4.5, 1.6); lamp(PX - 2.4, -1.4);
+      var bench = new T.Group(); bench.position.set(PX, 0, -0.2); scene.add(bench);
+      var bw = toon(0x6B4A2E), bm = toon(0x2A2D48);
+      add(new T.BoxGeometry(2.0, 0.08, 0.5), bw, 0, 0.5, 0, bench); add(new T.BoxGeometry(2.0, 0.4, 0.07), bw, 0, 0.8, -0.24, bench);
+      [-0.85, 0.85].forEach(function (x) { add(new T.BoxGeometry(0.08, 0.5, 0.45), bm, x, 0.25, 0, bench); });
+      var CR = [{ hair: '#4A4038', hs: 'curly', skin: '#D8B8A0', shirt: '#5A5A4A', pants: '#3A3A30', mouth: 'grin' }, { hair: '#2A2420', hs: 'buzz', skin: '#B08A6A', shirt: '#4A5560', pants: '#2E2E2E', mouth: 'neutral' }, { hair: '#6A5A48', hs: 'long', skin: '#E0C0A8', shirt: '#6A4A3A', pants: '#3A3028', mouth: 'grin' }];
+      var crack = CR.map(function (tr, i) { var c = npc('__crack' + i, '', '#8C8FA3', tr, { tag: false }); c.speed = 1.2; c.m.visible = false; return c; });
+      var CP = [[PX - 1.4, 0.6], [PX + 1.5, 0.5], [PX + 0.4, -1.2]];
+      var zz = S.label('Z z z', { col: '#B98CFF', h: 0.32, stroke: false }); zz.visible = false; scene.add(zz);
+      var black = S.label('… 4 h du matin …', { col: '#F2EFE6', h: 0.5, depthTest: false }); black.visible = false;
+      var sleeping = false, sleepY = 0.28;
+      S.upd.push(function (dt, t) {
+        if (sleeping) { A.m.rotation.x = 0; A.m.rotation.y = 0; A.face = 0; A.m.rotation.z = Math.PI / 2; A.ride = sleepY; zz.visible = true; var k = (t * 0.5) % 1; zz.position.set(A.m.position.x - 0.8 + k * 0.4, sleepY + 0.5 + k * 0.7, A.m.position.z + 0.2); zz.material.opacity = 1 - k; }
+        else { zz.visible = false; A.m.rotation.z = 0; }
+        crack.forEach(function (c, i) { if (c.m.visible && !c.tgt) return; c.m.rotation.z = c.m.visible ? Math.sin(t * 2.2 + i) * 0.08 : 0; });
+      });
+      at(0, function () { clearAll(); stand(A); sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.rotation.z = 0; A.put(0, 0.6, 0.3); crack.forEach(function (c) { c.m.visible = false; }); black.visible = false; lookAt(S, 0.6, 2.2, 5.6, 0, 1.0, 0.2); });
+      at(0.8, function () { say(A, 'Bâââille… 🥱', 1.6); A.pose = 'raise'; });
+      at(2.4, function () { say(A, 'Juste 5 minutes…', 1.6); });
+      at(3.8, function () { stand(A); sleepY = 0.28; sleeping = true; ev('sad'); });
+      at(6.4, function () { black.visible = true; black.position.set(S.cam.position.x * 0.5, 1.4, 2.5); ev('whoosh'); });
+      at(7.6, function () { black.visible = false; lookAt(S, PX + 0.5, 2.1, 5.4, PX, 0.8, -0.2); sleepY = 0.82; A.put(PX + 0.1, -0.1, 0);
+        crack.forEach(function (c, i) { c.m.visible = true; c.put(CP[i][0], CP[i][1], faceTo(CP[i][0], CP[i][1], PX, -0.2)); }); });
+      at(8.4, function () { say(crack[0], 'Eh frérot… t\'as pas 2 balles ? 🪙', 2.0); });
+      at(10.0, function () { say(crack[1], 'Il a des canettes lui 👀', 1.8); });
+      at(11.6, function () { sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.position.y = 0; A.put(PX, 0.35, 0); xpose(A, 'shock'); say(A, 'NIQUE TA MÈRE, OÙ JE SUIS ??', 2.2, '#C0306A'); ev('shout'); });
+      at(13.6, function () { crack.forEach(function (c, i) { c.go(PX + (i - 1) * 0.7, 0.95); can(A, c, i * 0.3); }); A.pose = 'sad'; });
+      at(15.2, function () { big('−6 CASES · −3 🥫', '#FF4D5E', 2.4, 99, 0, true); ev('malus'); });
+      at(17.6, function () { ev('end'); if (opt.demo) S.replay(); });
+    }
+
     /* ---------- Ael : la cloche à capotes ---------- */
     if (kind === 'cl') {
       street(); tile(-1.6, 0.6, 0xFF9F43, ''); people();
@@ -1048,7 +1084,7 @@
     S.demoPick = function () { if (!S.alive) return; demoN++; var r = demoN % 3 === 1 ? { a: 'p', b: 'p' } : { a: 'pfc'[demoN % 3], b: 'pfc'[(demoN + 2) % 3] }; r.r = 'demo' + demoN; reveal(r); };
     S.replay = function () { setTimeout(function () { if (!S.alive) return; reset(); }, 400); };
     S.upd.push(function (dt) { fire(dt); });
-    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
+    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
     S.start();
     return {
       sync: function (v) {
