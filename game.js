@@ -37,7 +37,8 @@
     Lancelot: { bonus: 'chienfou', defi: 'top100', malus: 'fomo' },
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
     Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
-    Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' }
+    Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' },
+    Ael: { bonus: 'cloche' }
   };
   var MYST_MUSIC = { charles: ['appear', 'charles', true], afida: ['ask', 'afida', true], cameleon: ['cham', 'bilalcam', true], police: ['siren', 'police', false], ronfle: ['sleep', 'ronfle', true], chienfou: ['bark', 'chien', true], fomo: ['buzz', 'fomo', true], boubou: ['robe', 'boubou', false], youssef: ['invoke', 'youssef', true], baby: ['scoot', 'baby', true, 0.9], pool: ['buzz', 'canard', true] };
   var MYST_SND = { ruben: 'chime', pucker: 'chime', nope: 'shout', smack: 'clink', safe: 'sad', duck: 'morph', cham: 'morph', pick: 'stamp', run: 'whoosh', gain: 'plus', siren: 'siren', stop: 'shout', protest: 'mumble', drive: 'engine', drop: 'can', leave: 'engine', buzz: 'buzz', go: 'shout', splash: 'splash', tiny: 'sad', announce: 'shout', bite0: 'bark', robe: 'invoke', mamie: 'chime', circle: 'chime', cam: 'siren', flee: 'engine', talk: 'chime', car: 'engine', shout: 'honk', wig: 'right', win: 'fanfare', lose: 'malus', ring: 'ring', taxi: 'honk', appear: 'chime', love: 'chime', scoot: 'honk', grab: 'shout', chase: 'whoosh' };
@@ -777,9 +778,9 @@
     var deck = MYST[p.n];
     if (!deck) { sfx('mystery'); G.view = { k: 'card', icon: '❔', title: 'Case mystère', sub: 'Il ne se passe rien pour ' + esc(p.n) + '.', dim: false }; changed(); await sleep(2200); return; }
     stopMusic(); sfx('mystery');
-    var items = ['Bonus', 'Malus', 'Défi'], kind = rnd(3);
-    await spin('Case mystère de ' + p.n, items, kind);
-    var ev = deck[['bonus', 'malus', 'defi'][kind]];
+    var kinds = ['bonus', 'malus', 'defi'].filter(function (k) { return deck[k]; }), NAMES = { bonus: 'Bonus', malus: 'Malus', defi: 'Défi' }, kind = rnd(kinds.length);
+    await spin('Case mystère de ' + p.n, kinds.map(function (k) { return NAMES[k]; }), kind);
+    var ev = deck[kinds[kind]];
     G.view = { k: 'none' }; changed();
     var others = G.players.filter(function (q) { return q.id !== p.id; });
     switch (ev) {
@@ -815,6 +816,16 @@
           sub: ks.map(function (k) { return esc(P(k).n) + ' : ' + votes[k]; }).join(' · ') + '<br><b>' + (fail ? 'Trop moite ! Oscar −3 canettes' : 'Ça passe, Oscar s\'en sort') + '</b>' }; changed();
         if (fail) addCans(p, -3, 'check humide'); else { sfx('right'); toast('✅ ' + esc(p.n) + ' a réussi son défi', 'plus'); }
         await sleep(4500); break;
+      }
+      case 'cloche': {
+        /* Ael sonne la cloche pour des capotes : il choisit qui lui en apporte */
+        G.view = { k: 'card', icon: '🔔', title: 'La cloche d\'Ael', sub: 'Ael a besoin de capotes. Qui va lui en apporter ?', dim: true }; changed();
+        var bid = await askT(p.id, { t: 'choice', title: '🔔 Qui t\'apporte les capotes ?', sub: 'Il gagne 3 canettes (et toi aussi).', opts: others.map(function (q) { return [q.id, q.n]; }) }, 30000, others[rnd(others.length)].id);
+        var bq = P(bid) || others[rnd(others.length)], dn, dP = new Promise(function (r) { dn = guard(r); });
+        stopMusic(); G.view = { k: 'duo', title: '🔔 La cloche d\'Ael', sub: 'Ael sonne la cloche : il lui faut des capotes. ' + esc(bq.n) + ' court les lui apporter.', color: '#FF9F43' };
+        mount3d({ mode: 'mini', kind: 'duo', duo: 'cl', players: [{ id: p.id, name: p.n, color: p.c }, { id: bq.id, name: bq.n, color: bq.c }], onEvent: function (e) { if (e === 'end') dn(); else if (e !== 'ready') sfx(e); } });
+        changed(); wait(30000, function () { dn(); });
+        await dP; addCans(bq, 3, 'capotes pour Ael'); addCans(p, 3, 'la cloche'); await sleep(1200); break;
       }
       case 'top100': {
         tourMusic();

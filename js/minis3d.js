@@ -1005,6 +1005,38 @@
       at(16.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
+    /* ---------- Ael : la cloche à capotes ---------- */
+    if (kind === 'cl') {
+      street(); tile(-1.6, 0.6, 0xFF9F43, ''); people();
+      /* la cloche, sur un poteau à côté d'Ael */
+      var post = new T.Group(); post.position.set(0.2, 0, 0.1); scene.add(post);
+      add(new T.CylinderGeometry(0.06, 0.08, 2.6, 8), toon(0x6B4A2E), 0, 1.3, 0, post);
+      add(new T.BoxGeometry(0.9, 0.08, 0.08), toon(0x6B4A2E), -0.35, 2.6, 0, post);
+      var bell = new T.Group(); bell.position.set(-0.7, 2.56, 0); post.add(bell);
+      var gold = toon(0xF2C230, 0xB08000, 0.25);
+      add(new T.CylinderGeometry(0.12, 0.32, 0.42, 20, 1, true), gold, 0, -0.25, 0, bell).material.side = T.DoubleSide;
+      add(new T.SphereGeometry(0.13, 14, 10), gold, 0, -0.05, 0, bell);
+      add(new T.SphereGeometry(0.06, 8, 6), toon(0x8C6A20), 0, -0.48, 0, bell);
+      var box = new T.Group(); add(new T.BoxGeometry(0.4, 0.26, 0.16), toon(0xFF3E8A), 0, 0, 0, box); var bl = S.label('CAPOTES', { col: '#fff', h: 0.09, stroke: false, par: box }); bl.position.set(0, 0, 0.09); box.visible = false; scene.add(box);
+      var swing = 0, carry = false, given = false;
+      S.upd.push(function (dt, t) {
+        if (swing > 0) { swing -= dt; bell.rotation.z = Math.sin(t * 18) * 0.6 * Math.min(1, swing); } else bell.rotation.z *= 0.9;
+        if (carry || given) { var w = given ? A : B; box.visible = true; box.position.set(w.m.position.x + 0.05, 1.0 + (given ? 0.25 : 0) + w.m.position.y, w.m.position.z + 0.35); box.rotation.y = t * (given ? 2 : 0); } else box.visible = false;
+      });
+      function ding(d) { at(d, function () { var l = S.label('🔔 DING !', { col: '#FFD36B', h: 0.4 }); l.position.set(-0.6 + Math.random() * 0.6, 3.2, 0.1); l.life = 1.0; l.pop = 0; bubbles.push(l); ev('bell'); swing = 1.2; }); }
+      at(0, function () { clearAll(); stand(A); stand(B); carry = given = false; swing = 0; A.put(-0.9, 0.6, 0.4); B.put(-7.5, 1.6, Math.PI / 2); A.speed = 2.0; B.speed = 4.0; });
+      at(0.7, function () { A.go(-0.45, 0.25, Math.PI / 2 + 0.6); });
+      at(1.4, function () { xpose(A, 'wave'); A.m.userData.arm.rotation.z = -2.6; }); ding(1.5); ding(2.3); ding(3.1);
+      at(3.4, function () { say(A, 'CAPOTES SVP !! 🔔', 2.2, '#C0306A'); xpose(A, 'beg'); });
+      at(5.2, function () { say(A, (B0.name || '') + ', ramène-moi ça 🙏', 2.0); });
+      at(6.6, function () { carry = true; B.go(-1.0, 1.4); ev('whoosh'); say(B, "J'ARRIVE !! 🏃", 1.6); });
+      at(8.6, function () { B.face = 0; A.face = Math.PI; stand(A); B.go(-1.0, 1.4, Math.PI); });
+      at(9.2, function () { carry = false; given = true; xpose(A, 'cheer'); A.pose = 'cheer'; say(A, 'MERCI FRÈRE 😏', 1.8); ev('right'); });
+      at(10.6, function () { B.pose = 'cheer'; });
+      at(12.0, function () { big('+3 🥫 POUR AEL ET ' + String(B0.name || '').toUpperCase(), '#7BE36B', 2.3, 99, 0, true); ev('plus'); });
+      at(14.5, function () { ev('end'); if (opt.demo) S.replay(); });
+    }
+
     /* shi fu mi : révélation quand la TV reçoit les deux choix */
     var lastR = null, isSF = kind === 'ry' || kind === 'jl';
     function reveal(sf) {
@@ -1016,7 +1048,7 @@
     S.demoPick = function () { if (!S.alive) return; demoN++; var r = demoN % 3 === 1 ? { a: 'p', b: 'p' } : { a: 'pfc'[demoN % 3], b: 'pfc'[(demoN + 2) % 3] }; r.r = 'demo' + demoN; reveal(r); };
     S.replay = function () { setTimeout(function () { if (!S.alive) return; reset(); }, 400); };
     S.upd.push(function (dt) { fire(dt); });
-    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
+    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
     S.start();
     return {
       sync: function (v) {
