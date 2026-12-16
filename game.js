@@ -58,7 +58,7 @@
     ['Les médias', 'Tu t\'informes en consultant toutes les sources à disposition.', 'Tu es team Baba et tu aimes bien Pascal Praud, de toute façon on peut plus rien dire.'],
     ['Les enfants', 'Ta fille sort avec un Noir et tu es dégoûté de la vie.', 'Ta fille sort avec un Noir et il n\'y a aucun souci pour toi.'],
     ['L\'ère du « wokisme »', 'Ils abusent de mettre des personnes de couleur à toutes les sauces au cinéma.', 'C\'est normal de voir des nains noirs dans le Seigneur des Anneaux.'],
-    ['Dernière question : lequel est Yohan ?', 'Celui de gauche', 'Celui de droite', 'mbappe']
+    ['Mbappé ou Yohan : lequel est Yohan ?', 'Celui de gauche', 'Celui de droite', 'mbappe']
   ];
   var CRI = [
     { who: 'Lancelot devant Eva Royant', key: 'lancelot', secs: 16, delay: 4.6, ask: 'Écoute la TV (une seule écoute) : Eva lui dit bonjour, que lui répond Lancelot en chinois ?', opts: ['Tu m\'as pas dit bonjour hier', 'Trop fraîche aujourd\'hui, je te mets à 9 sur ta propre échelle', 'On fait ça vite et on dort', 'MAIS NON EVA EN CORÉE ??'], ok: 2 },
@@ -1115,7 +1115,7 @@
             (R ? '<div class="h2" style="color:' + (yo ? '#7BE36B' : '#FFD36B') + '">' + (yo ? 'Yohan' : 'Mbappé') + '</div>' : '<div class="h2">' + (k === 'A' ? 'À gauche' : 'À droite') + '</div>') + '</div>';
         };
         var badN = R ? R.bad.map(function (id) { return P(id) ? P(id).n : id; }) : [];
-        return hud('Dernière question · si tu es raciste, tu confonds Mbappé et Yohan' + timer(v), 'Lequel est Yohan ?',
+        return hud('Mbappé ou Yohan' + timer(v), 'Lequel est Yohan ?',
           '<div style="position:absolute;top:5.5em;left:50%;transform:translateX(-50%);display:flex;gap:4em;align-items:center">' + face('A') + face('B') + '</div>' +
           hudBottom(R ? (badN.length ? '<div class="h2 sh" style="color:#FF4D5E">Raciste détecté : ' + esc(badN.join(', ')) + ' · −2 points</div>' : '<div class="h2 sh" style="color:#7BE36B">Personne ne les a confondus 👏</div>') + '<div class="sub sh">Bonne réponse : +1 point</div>'
             : '<div class="sub sh">' + v.voted.length + ' / ' + G.players.length + ' ont voté · mauvaise réponse = −2 points</div>'));
