@@ -860,13 +860,8 @@
     V.until = 0; V.go = true; changed(); sfx('countdown'); await sleep(1200);
   }
   var rulesGo = null;
-  /* Blind Test : les sons tournent d'une question à l'autre (1 : musique du chrono, 2 : jingle de 2 s, 3 : à venir) */
-  var QUIZ_SND = [['seconds', false, 0.5], ['bt2', true, 0.9], ['bt3', false, 0.6]];
-  var QUIZ_HAVE = ['seconds', 'bt2']; // ajouter 'bt3' quand le 3e son sera là
-  function quizMusic(i) {
-    var l = QUIZ_SND.filter(function (m) { return QUIZ_HAVE.indexOf(m[0]) >= 0; }), m = l[i % l.length];
-    stopMusic(); music(m[0], m[1], m[2]);
-  }
+  /* Blind Test : à la réponse, les sons tournent d'une question à l'autre : « réponse B », jingle de 2 s, son de 8,6 s */
+  var QUIZ_REP = [['repb', 1, 7200], ['bt2', 0.9, 3500], ['bt3', 0.8, 9200]];
   async function runMini(g) {
     G.msg = g[1];
     await rulesIntro(g);
@@ -964,15 +959,17 @@
   MG.raciste = async function () {
     var score = {}; ids().forEach(function (id) { score[id] = 0; }); mini3d('quiz');
     for (var i = 0; i < QUIZ.length; i++) {
-      var q = QUIZ[i], V = { k: 'quiz', i: i, q: q, voted: [], reveal: null, score: score, until: Date.now() + 15000 }; G.view = V; changed(); quizMusic(i);
+      var q = QUIZ[i], V = { k: 'quiz', i: i, q: q, voted: [], reveal: null, score: score, until: Date.now() + 15000 }; G.view = V; changed(); music('seconds', false, 0.5);
       var ans = {};
       await askAll(ids(), { t: 'choice', title: 'Question ' + (10 - i) + ' · ' + q[0], opts: [['A', 'A · ' + q[1]], ['B', 'B · ' + q[2]]] }, 15000, null, function (id, v) { if (v) { ans[id] = v; V.voted.push(id); changed(); } });
       var A = Object.keys(ans).filter(function (id) { return ans[id] === 'A'; }), B = Object.keys(ans).filter(function (id) { return ans[id] === 'B'; });
       var win = A.length > B.length ? A : B.length > A.length ? B : A.concat(B);
       win.forEach(function (id) { score[id]++; });
       V.reveal = { A: A, B: B }; V.until = 0; stopMusic(); changed();
-      if (B.length) { await needMusic('repb'); if (window.PakaSFX) window.PakaSFX.music('repb', true, 1); } else sfx('right');
-      await sleep(B.length ? 7200 : 3500); stopMusic();
+      var rs = QUIZ_REP[i % QUIZ_REP.length];
+      if (rs[0] === 'repb' && !B.length) { sfx('right'); await sleep(3500); }
+      else { await needMusic(rs[0]); if (window.PakaSFX) window.PakaSFX.music(rs[0], true, rs[1]); await sleep(rs[2]); }
+      stopMusic();
     }
     return { rank: rankBy(function (id) { return score[id]; }), val: function (id) { return score[id]; }, label: function (id) { return score[id] + ' pt' + (score[id] > 1 ? 's' : ''); } };
   };
