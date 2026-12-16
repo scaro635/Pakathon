@@ -1339,9 +1339,12 @@
         if (first) { camPos.copy(eye); camLook.copy(look); first = false; } else { camPos.lerp(eye, 0.06); camLook.lerp(look, 0.08); }
         cam.position.copy(camPos); cam.lookAt(camLook);
       } else if (mystMode && myst && mover) {
-        if (frame.mt0 === undefined) frame.mt0 = t; var ML = myst.L, mtt = t - frame.mt0, mu = mtt % ML, mlp = Math.floor(mtt / ML);
+        if (frame.mt0 === undefined) frame.mt0 = t; var ML = myst.L, mtt = t - frame.mt0 + (opt.mstart || 0);
+        /* une scène peut être jouée en morceaux : de mstart à mstop */
+        if (opt.mstop && mtt >= opt.mstop) { if (!frame.mstopped) { frame.mstopped = 1; if (opt.onMyst) opt.onMyst('end', 0); } mtt = opt.mstop - 0.001; }
+        var mu = mtt % ML, mlp = Math.floor(mtt / ML);
         if (mlp !== frame.mloop) { if (frame.mloop !== undefined && opt.onMyst) opt.onMyst('end', frame.mloop); frame.mloop = mlp; frame.mev = {}; first = true; mover.g.visible = true; mover.g.scale.setScalar(1); mover.g.rotation.set(0, 0, 0); }
-        var mev = function (n, at2) { if (mu >= at2 && !frame.mev[n]) { frame.mev[n] = 1; if (opt.onMyst) opt.onMyst(n, mlp); } };
+        var mev = function (n, at2) { if (mu >= at2 && !frame.mev[n]) { frame.mev[n] = 1; if (opt.onMyst && !(opt.mstart && at2 < opt.mstart)) opt.onMyst(n, mlp); } };
         if (mover.ring) mover.ring.visible = false; if (mover.arrow) mover.arrow.visible = false;
         myst.update(mu, t, mlp, mev, mover.g);
         if (first) { camPos.copy(myst.eye); camLook.copy(myst.at); first = false; } else { camPos.lerp(myst.eye, 0.07); camLook.lerp(myst.at, 0.09); }

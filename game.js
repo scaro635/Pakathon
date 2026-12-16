@@ -428,6 +428,7 @@
       return fullCard('<div class="pill" style="display:inline-block;color:#FF9F43;margin-bottom:.6em">Défi IRL · à faire en vrai</div><div class="rowc">' + av(p) + '<b class="h2">' + esc(p.n) + '</b></div>' +
         '<div class="h1" style="color:#FF9F43;margin:.3em 0">' + esc(v.title) + '</div>' + v.lines.map(function (l, i) { return '<div class="sub">' + (i + 1) + '. ' + esc(l) + '</div>'; }).join('') +
         (v.url ? (function () { var qr = ''; try { var q = window.qrcode(0, 'M'); q.addData(v.url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) {} return '<div style="margin:.8em auto 0;display:flex;flex-direction:column;align-items:center;gap:.4em">' + (qr ? '<div style="width:9em;height:9em;background:#fff;border-radius:12px;padding:.3em">' + qr + '</div>' : '') + '<div class="sub" style="color:#3EE6E0;font-size:.95em">' + esc(v.url.replace('https://www.', '')) + '</div></div>'; })() : '') +
+        (v.until ? '<div class="h2" style="margin-top:.6em;color:#FFD36B">⏱' + timer(v).replace(' · ', ' ') + '</div>' : '') +
         (v.voted ? '<div class="sub" style="margin-top:.8em;color:#3EE6E0">' + v.voted.length + ' / ' + v.n + ' ont noté sur leur téléphone</div>' : '<div class="sub muted" style="margin-top:.8em">Le groupe valide · raté = −3 canettes</div>'));
     },
     shop: function (v) {
@@ -754,7 +755,7 @@
     else await sleep(4500);
     await sleep(400);
   }
-  function myst3d(p, ev, other) {
+  function myst3d(p, ev, other, part) {
     return new Promise(function (res) {
       var ep0 = EP; res = guard(res);
       if (!window.PakaBoard) { res(); return; }
@@ -762,7 +763,7 @@
       if (mm) needMusic(mm[1]);
       // les animations sont cadrées sur la case 11 : on les joue toujours là (cinématique)
       var pl = [bp(p, 11)]; if (other) pl.push(bp(other, 12));
-      mount3d({ mode: 'mystery', event: ev, cell: 11, current: p.n, players: pl, onMyst: function (n) {
+      mount3d({ mode: 'mystery', event: ev, cell: 11, current: p.n, players: pl, mstart: part && part.from, mstop: part && part.to, onMyst: function (n) {
         if (n === 'end') { fin(); return; }
         if (MYST_SND[n]) sfx(MYST_SND[n]);
         if (mm && n === mm[0]) { curMusic = mm[1]; needMusic(mm[1]).then(function () { if (!done && window.PakaSFX) window.PakaSFX.music(mm[1], mm[2], mm[3]); }); }
@@ -787,7 +788,17 @@
     var others = G.players.filter(function (q) { return q.id !== p.id; });
     switch (ev) {
       case 'charles': await myst3d(p, ev); addCans(p, 6, 'Charles Traiteur'); break;
-      case 'perruque': await myst3d(p, ev); tourMusic(); await validate(p, 'Raphael a mis un truc sur sa tête à temps ?'); break;
+      case 'perruque': {
+        /* 1. la voiture arrive : « mets une perruque » · 2. l'écran du défi, en vrai · 3. l'animation où il la met */
+        await myst3d(p, ev, null, { to: 4.6 });
+        var Vp = { k: 'defi', who: p.id, title: 'Mets une perruque', lines: ['Raph a 15 secondes pour mettre un truc sur sa tête, en vrai.', 'Perruque, casquette, bonnet, slip… tout ce qui traîne.', 'Le groupe valide à la fin.'], until: Date.now() + 15000 };
+        G.view = Vp; changed(); sfx('countdown');
+        var goP, doneP = new Promise(function (r) { goP = guard(r); }); wait(15000, function () { goP(); });
+        if (G.claims[p.id]) askT(p.id, { t: 'choice', title: '🎩 Mets une perruque !', sub: 'Mets un truc sur ta tête, en vrai, puis appuie.', opts: [['ok', '✅ C\'est sur ma tête', 0, 1]] }, 15000, 'ok').then(function () { goP(); });
+        await doneP;
+        await myst3d(p, ev, null, { from: 5.3, to: 10.9 }); tourMusic();
+        await validate(p, 'Raphael a mis un truc sur sa tête à temps ?'); break;
+      }
       case 'afida': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -4, 'le taxi d\'Afida'); break;
       case 'djschneck': {
         /* DJ Schneck mixe sur sa case, ses fans l'emportent 3 cases plus loin (même son que l'ancien caméléon) */
