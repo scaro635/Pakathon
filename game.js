@@ -892,7 +892,7 @@
   /* écran des règles avant chaque mini-jeu */
   var RULES = {
     schlass: ['🔪', ['Lancelot fait pipi du toit… le Suédois monte avec son schlass.', '3 manches : sur ton téléphone, cache-toi derrière une des 4 portes.', 'Le Suédois ouvre une porte au hasard : ceux qui sont derrière sont schlassés.'], 'Survivants : +5 🥫'],
-    cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'Sur ton téléphone, mets les 7 bons ingrédients dans le bol (il y en a 15).', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
+    cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'La recette (7 ingrédients) est affichée sur la TV : retrouve-les parmi les 15 de ton téléphone.', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
@@ -1191,7 +1191,9 @@
         }).join('') + '</div>' + (R ? '' : '<div class="sub sh">' + v.voted.length + ' / ' + G.players.length + ' ont répondu · réponses cachées</div>') + '</div>');
     },
     cook: function (v) {
-      return hud('Cook chaos' + timer(v), 'Reproduisez le plat', hudBottom('<div class="sub sh">Sur vos téléphones · 7 ingrédients · chaque erreur = +3 s · chassez les cafards, le rat mange vos ingrédients</div>'));
+      var recette = '<div class="card" style="position:absolute;left:1.2em;top:18.6em;max-width:15em;padding:.5em .9em;text-align:left"><div class="bun" style="color:#FFD36B;font-size:1em;margin-bottom:.2em">🍳 La recette</div>' +
+        COOK_OK.map(function (x) { return '<div class="sub" style="font-size:.95em;margin:.05em 0">' + x[0] + ' ' + esc(x[1]) + '</div>'; }).join('') + '</div>';
+      return hud('Cook chaos' + timer(v), 'Reproduisez le plat', recette + hudBottom('<div class="sub sh">Sur vos téléphones · 7 ingrédients · chaque erreur = +3 s · chassez les cafards, le rat mange vos ingrédients</div>'));
     },
     pronos: function (v) {
       var odds = '<div class="rowc">' + ODDS.map(function (o, i) { var lead = v.phase !== 'bet' && ((i === 0 && v.sp > v.so) || (i === 1 && v.sp === v.so) || (i === 2 && v.so > v.sp)); return '<div class="card" style="padding:.4em 1em;border-color:' + (lead ? '#7BE36B' : '#2A2D48') + '"><b class="bun">' + o[0] + '</b> · ' + String(o[1]).replace('.', ',') + '</div>'; }).join('') + '</div>';
