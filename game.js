@@ -61,8 +61,8 @@
     ['Dernière question : lequel est Yohan ?', 'Celui de gauche', 'Celui de droite', 'mbappe']
   ];
   var CRI = [
-    { who: 'Lancelot devant Eva Royant', key: 'lancelot', secs: 16, ask: 'Écoute la TV (une seule écoute) : Eva lui dit bonjour, que lui répond Lancelot en chinois ?', opts: ['Tu m\'as pas dit bonjour hier', 'Trop fraîche aujourd\'hui, je te mets à 9 sur ta propre échelle', 'On fait ça vite et on dort', 'MAIS NON EVA EN CORÉE ??'], ok: 2 },
-    { who: 'La Daronne de Raph', key: 'daronne', secs: 30, ask: 'Écoute la TV (une seule écoute) : qu\'est-ce qu\'elle dit ?', opts: ['Rentre à la maison vermine', 'Pas de poker, pas de fumette à la maison, je t\'avais dit quoi', 'Mattéo invite des potes à la maison ce soir, fais-toi petit', 'Shani a cramé la cuisine'], ok: 2 }
+    { who: 'Lancelot devant Eva Royant', key: 'lancelot', secs: 16, delay: 4.6, ask: 'Écoute la TV (une seule écoute) : Eva lui dit bonjour, que lui répond Lancelot en chinois ?', opts: ['Tu m\'as pas dit bonjour hier', 'Trop fraîche aujourd\'hui, je te mets à 9 sur ta propre échelle', 'On fait ça vite et on dort', 'MAIS NON EVA EN CORÉE ??'], ok: 2 },
+    { who: 'La Daronne de Raph', key: 'daronne', secs: 30, delay: 4.4, ask: 'Écoute la TV (une seule écoute) : qu\'est-ce qu\'elle dit ?', opts: ['Rentre à la maison vermine', 'Pas de poker, pas de fumette à la maison, je t\'avais dit quoi', 'Mattéo invite des potes à la maison ce soir, fais-toi petit', 'Shani a cramé la cuisine'], ok: 2 }
   ];
   var COOK_OK = [['🌽', 'Maïs'], ['🐟', 'Thon'], ['🌭', 'Saucisse'], ['🥚', 'Œuf'], ['🍞', 'Tartine'], ['🫗', 'Sauce soja'], ['🥫', 'Mayonnaise']];
   var COOK_KO = [['🍅', 'Ketchup'], ['🍍', 'Ananas'], ['🍫', 'Nutella'], ['🐠', 'Sardine'], ['🧀', 'Fromage'], ['🥒', 'Cornichon'], ['🫙', 'El Mordjene'], ['🫓', 'Msemen']];
@@ -247,7 +247,7 @@
   }
   function showBoard(cur) { mount3d({ players: G.players.map(function (p) { return bp(p); }), current: cur ? cur.n : null }); }
   /* scène 3D d'un mini-jeu : elle suit G.view à chaque rendu */
-  function mini3d(kind) { var pl = G.players.map(function (p) { return { id: p.id, name: p.n, color: p.c }; }); if (kind === 'schlass') mount3d({ mode: 'schlass', live: true, players: pl, onEvent: schlassSfx }); else mount3d({ mode: 'mini', kind: kind, players: pl }); }
+  function mini3d(kind) { var pl = G.players.map(function (p) { return { id: p.id, name: p.n, color: p.c }; }); if (kind === 'schlass') mount3d({ mode: 'schlass', live: true, players: pl, onEvent: schlassSfx }); else mount3d({ mode: 'mini', kind: kind, players: pl, onEvent: kind === 'cri' ? function (n) { sfx(n); } : undefined }); }
   function schlassSfx(n) { if (n === 'pee') sfx('splash'); else if (n === 'laugh') sfx('event'); else if (n === 'angry') sfx('shout'); else if (n === 'run') sfx('whoosh'); else if (n.indexOf('poof') === 0) sfx('whoosh'); else if (n.indexOf('stab') === 0) sfx('boom'); else if (n.indexOf('hit_') === 0) sfx('perte'); else if (n === 'win') sfx('fanfare'); }
   function clear3d() { if (board) { try { board.dispose(); } catch (e) {} board = null; } stageEl.innerHTML = ''; }
 
@@ -1006,9 +1006,12 @@
   MG.cri = async function () {
     var score = {}; ids().forEach(function (id) { score[id] = 0; }); mini3d('cri');
     for (var r = 0; r < CRI.length; r++) {
-      var c = CRI[r], t0 = Date.now(), ans = {}, V = { k: 'cri', r: r, c: c, voted: [], reveal: null, score: score, until: t0 + (c.secs + 12) * 1000 }; G.view = V; changed();
-      await needMusic(c.key); if (window.PakaSFX) window.PakaSFX.music(c.key, true, 1.1);
-      await askAll(ids(), { t: 'choice', title: 'Manche ' + (r + 1) + ' · ' + c.who, sub: c.ask, opts: c.opts.map(function (o, i) { return [i, 'ABCD'[i] + ' · ' + o]; }) }, (c.secs + 12) * 1000, null, function (id, v) { if (v != null) { ans[id] = [+v, Date.now() - t0]; V.voted.push(id); changed(); } });
+      var c = CRI[r], dl = (c.delay || 0) * 1000, ans = {};
+      await needMusic(c.key);
+      var t0 = Date.now(), V = { k: 'cri', r: r, c: c, voted: [], reveal: null, score: score, until: t0 + dl + (c.secs + 12) * 1000 }; G.view = V; changed();
+      /* la scène se joue d'abord, l'audio part quand Lancelot panique / quand Raph décroche */
+      (function (V0) { setTimeout(function () { if (G.view === V0 && !V0.reveal && window.PakaSFX) { curMusic = c.key; window.PakaSFX.music(c.key, true, 1.1); } }, dl); })(V);
+      await askAll(ids(), { t: 'choice', title: 'Manche ' + (r + 1) + ' · ' + c.who, sub: c.ask, opts: c.opts.map(function (o, i) { return [i, 'ABCD'[i] + ' · ' + o]; }) }, dl + (c.secs + 12) * 1000, null, function (id, v) { if (v != null) { ans[id] = [+v, Date.now() - t0]; V.voted.push(id); changed(); } });
       stopMusic();
       var good = Object.keys(ans).filter(function (id) { return ans[id][0] === c.ok; }).sort(function (a, b) { return ans[a][1] - ans[b][1]; });
       good.forEach(function (id, i) { score[id] += 2 + (i === 0 ? 1 : 0); });

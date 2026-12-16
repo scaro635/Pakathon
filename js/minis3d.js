@@ -294,19 +294,52 @@
       [0.65, 1.65].forEach(function (y, i) { var c = add(new T.CylinderGeometry(i ? 0.3 : 0.45, i ? 0.3 : 0.45, 0.06, 24), toon(0x2A2A35), 0, y, 0.46, g); c.rotation.x = Math.PI / 2; var d = add(new T.CylinderGeometry(0.12, 0.12, 0.08, 12), toon(0x8C8FA3), 0, y, 0.5, g); d.rotation.x = Math.PI / 2; cones.push(c); });
       cones.push(g);
     });
-    /* la voix : Lancelot (devant Eva) puis la Daronne */
-    var VOICES = [
-      { name: 'Lancelot', traits: (function () { var o = {}, m = K.MII_TRAITS.Lancelot || {}; for (var k in m) o[k] = m[k]; o.shirt = '#FFD36B'; return o; })(), x: -3.3 },
-      { name: 'La Daronne de Raph', traits: { skin: '#EFC4A4', hair: '#8A7A70', hs: 'curly', female: true, lips: '#B03050', mouth: 'neutral', shirt: '#8E44AD', pants: '#3A2A40' } }
-    ];
-    var voices = VOICES.map(function (vc) { var a = S.actor({ id: '__' + vc.name, name: '' }, { tag: false, scale: 1.9, traits: vc.traits }); a.put(vc.x || -2.4, -2.0, vc.x ? 0.5 : 0); a.face = 0; a.m.position.y = 0; a.m.visible = false; var tg = S.label(vc.name, { col: '#FFD36B', h: 0.36 }); tg.position.set(vc.x || -2.4, 3.5, -1.8); tg.visible = false; tg.material.opacity = 0; a.big = tg; return a; });
-    var eva = S.actor({ id: '__eva', name: '' }, { tag: false, scale: 1.75, traits: { female: true, hair: '#2A1A12', hs: 'long', lips: '#C0405A', mouth: 'smile', skin: '#F0C8A8', shirt: '#FF6FB1', pants: '#2B3350' } });
-    eva.put(-1.2, -1.7, -0.7); eva.face = -0.7;
-    var evaTag = S.label('Eva Royant', { col: '#FF6FB1', h: 0.32 }); evaTag.position.set(-1.2, 3.25, -1.7);
-    var evaHi = S.label('Bonjour Lancelot !', { bg: '#F2EFE6', col: '#07080F', h: 0.3, stroke: false }); evaHi.position.set(-0.9, 3.75, -1.7); evaHi.visible = false;
-    var playT = 0;
-    var rings = []; for (var r = 0; r < 5; r++) { var rm = add(new T.TorusGeometry(0.5, 0.04, 6, 32), S.basic(0x3EE6E0, 0.7), -2.4, 2.4, -1.4); rm.castShadow = false; rings.push(rm); }
-    /* le public */
+    var ev = function (n) { if (opt.onEvent) opt.onEvent(n); };
+    function trOf(name, o) { var r = {}, m = K.MII_TRAITS[name] || {}; for (var k in m) r[k] = m[k]; for (var k2 in (o || {})) r[k2] = o[k2]; return r; }
+    function bub(txt, col) { var l = S.label(txt, { bg: '#F2EFE6', col: col || '#07080F', h: 0.3, stroke: false, maxW: 3.4 }); l.visible = false; return l; }
+    /* ---- décor 1 : la rue où Lancelot croise Eva Royant ---- */
+    var X0 = 40;
+    var pav = S.ctex(256, 256, function (g, w, h) { g.fillStyle = '#3A3F5C'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2B2F45'; g.lineWidth = 4; for (var i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } });
+    pav.wrapS = pav.wrapT = T.RepeatWrapping; pav.repeat.set(8, 4); S.plane(24, 12, new T.MeshToonMaterial({ map: pav, gradientMap: S.grad }), X0, 0.01, 0, -Math.PI / 2).receiveShadow = true;
+    for (var bi = -3; bi <= 3; bi++) { var hg = 4 + ((bi + 3) * 7 % 3); add(new T.BoxGeometry(2.9, hg, 1.4), toon([0xC9B79A, 0xD8C8AA, 0xBFAE90][(bi + 3) % 3]), X0 + bi * 3, hg / 2, -4.2);
+      for (var w = 0; w < 3; w++) for (var r0 = 0; r0 < hg - 1; r0++) S.plane(0.45, 0.6, toon(0x1F2850, (bi + r0 + w) % 4 === 0 ? 0xFFD36B : 0, 0.6), X0 + bi * 3 - 0.85 + w * 0.85, 1.1 + r0 * 1.05, -3.49); }
+    add(new T.CylinderGeometry(0.05, 0.07, 3, 8), toon(0x2A2D48), X0 + 3.2, 1.5, -2.2); add(new T.SphereGeometry(0.18, 10, 8), toon(0xFFE7A0, 0xFFD36B, 0.9), X0 + 3.2, 3.05, -2.2);
+    var stl = new T.PointLight(0xffd59a, 1.0, 10); stl.position.set(X0 + 1, 3, 2); scene.add(stl);
+    var lan = S.actor({ id: '__lan', name: 'Lancelot', color: '#FFD36B' }, { traits: trOf('Lancelot', { shirt: '#FFD36B' }), speed: 1.5 });
+    var eva = S.actor({ id: '__eva', name: 'Eva Royant', color: '#FF6FB1' }, { speed: 1.5, traits: { female: true, hair: '#2A1A12', hs: 'long', lips: '#C0405A', mouth: 'smile', skin: '#F0C8A8', shirt: '#FF6FB1', pants: '#2B3350' } });
+    var bEva = bub('Bonjour Lancelot ! 😊', '#C0306A'), bLan = bub('…', '#07080F');
+    var ZH = ['你好！我… 我…', '啊啊啊！对不起！', '我很好谢谢！你呢？', '我不知道！😰', '再见再见再见！'];
+    var sweat = [0, 1, 2].map(function () { var l = S.label('💦', { h: 0.22, stroke: false, par: lan.m }); l.visible = false; return l; });
+    /* ---- décor 2 : le grenier de Raph, la nuit, la play ---- */
+    var X1 = -40;
+    var wood = S.ctex(256, 256, function (g, w, h) { for (var i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#6B4A2E' : '#7A5634'; g.fillRect(0, i * 32, w, 32); } g.strokeStyle = '#4A321E'; g.lineWidth = 2; for (var j = 0; j < 8; j++) { g.beginPath(); g.moveTo((j * 71) % w, j * 32); g.lineTo((j * 71) % w, j * 32 + 32); g.stroke(); } });
+    wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(3, 3);
+    S.plane(12, 10, new T.MeshToonMaterial({ map: wood, gradientMap: S.grad }), X1, 0.01, 0, -Math.PI / 2).receiveShadow = true;
+    [-1, 1].forEach(function (sd) { var rf = add(new T.BoxGeometry(12, 0.12, 5.3), toon(0x5A3A22), X1, 3.3, sd * 2.3); rf.rotation.x = -sd * 0.51; });
+    add(new T.BoxGeometry(12, 2.2, 0.2), toon(0x4A321E), X1, 1.1, -4.6); add(new T.BoxGeometry(12, 2.2, 0.2), toon(0x4A321E), X1, 1.1, 4.6);
+    S.plane(0.9, 0.7, toon(0x1A2450, 0x334488, 0.5), X1 - 2.6, 1.5, -4.48); var moon = S.label('🌙', { h: 0.35, stroke: false }); moon.position.set(X1 - 2.6, 1.55, -4.35);
+        /* canapé, télé, console */
+    add(new T.BoxGeometry(3.6, 0.45, 1.0), toon(0x2E6B5A), X1, 0.23, 1.0); add(new T.BoxGeometry(3.6, 0.9, 0.3), toon(0x285E50), X1, 0.6, 1.5);
+    [-1, 1].forEach(function (sd) { add(new T.BoxGeometry(0.3, 0.7, 1.0), toon(0x285E50), X1 + sd * 1.9, 0.35, 1.0); });
+    add(new T.BoxGeometry(2.2, 0.5, 0.6), toon(0x2A2D48), X1, 0.25, -2.6);
+    add(new T.BoxGeometry(2.4, 1.4, 0.12), toon(0x111116), X1, 1.25, -2.75);
+    var scrM = new T.MeshBasicMaterial({ color: 0x3E7BFF }), scr = S.plane(2.2, 1.2, scrM, X1, 1.25, -2.68);
+    var tvl = new T.PointLight(0x5A8CFF, 1.2, 7); tvl.position.set(X1, 1.3, -1.8); scene.add(tvl);
+    add(new T.BoxGeometry(0.5, 0.1, 0.4), toon(0xF2EFE6), X1 + 0.6, 0.55, -2.55);
+    var lamp1 = new T.PointLight(0xFFB060, 0.5, 6); lamp1.position.set(X1 + 3, 2.2, 0); scene.add(lamp1);
+    var clock = S.label('23 h 47 · 🎮', { col: '#FFD36B', h: 0.3 }); clock.position.set(X1 + 2.4, 1.7, -4.3);
+    var att = [['Lancelot', -1.1], ['Raphael', 0], ['Oscar', 1.1]].map(function (q) {
+      var a = S.actor({ id: '__a' + q[0], name: q[0], color: '#F2EFE6' }, { traits: trOf(q[0]), tag: true }); a.put(X1 + q[1], 0.95, Math.PI); a.face = Math.PI; a.ride = -0.08; return a;
+    });
+    var raph = att[1];
+    var phone = S.label('📱 MAMAN', { col: '#FF4D5E', h: 0.34 }); phone.visible = false;
+    var bR = bub('Allô maman ?'), bO = bub('😬', '#07080F'), bL = bub('Oh non…', '#07080F');
+    var rings = []; for (var r = 0; r < 5; r++) { var rm = add(new T.TorusGeometry(0.4, 0.03, 6, 32), S.basic(0x3EE6E0, 0.7), 0, 0, 0); rm.castShadow = false; rm.visible = false; rings.push(rm); }
+    var playT = 0, lastR = -1, fired = {};
+    function once(k, f) { if (!fired[k]) { fired[k] = 1; f(); } }
+    function cam(ex, ey, ez, lx, ly, lz, k) { var c = S.cam.position; k = k == null ? 1 : k; c.set(c.x + (ex - c.x) * k, c.y + (ey - c.y) * k, c.z + (ez - c.z) * k); S._lk = S._lk || new T.Vector3(); S._lk.set(S._lk.x + (lx - S._lk.x) * k, S._lk.y + (ly - S._lk.y) * k, S._lk.z + (lz - S._lk.z) * k); S.cam.lookAt(S._lk); }
+    function ringsAt(p, on, t) { rings.forEach(function (rm, i) { var q = (t * 0.8 + i / rings.length) % 1; rm.visible = on; if (!on) return; rm.position.set(p.x, p.y, p.z); rm.lookAt(S.cam.position); rm.scale.setScalar(0.3 + q * 3); rm.material.opacity = 0.7 * (1 - q); }); }
+    /* le public (pour les réponses) */
     var n = opt.players.length, marks = {};
     opt.players.forEach(function (p, i) {
       var row = i < 4 ? 0 : 1, j = row ? i - 4 : i, x = 1.3 + j * 1.05 + row * 0.5, z = 1.0 - row * 1.3;
@@ -315,15 +348,56 @@
     });
     var V = {}, playing = false;
     S.upd.push(function (dt, t) {
-      var vi = V.r || 0, va = voices[vi];
-      voices.forEach(function (a, i) { a.m.visible = i === vi; a.big.visible = i === vi; });
+      var vi = V.r || 0;
       playing = !!V.until && !V.reveal;
-      playT = playing ? playT + dt : 0;
-      eva.m.visible = evaTag.visible = vi === 0; evaHi.visible = vi === 0 && playing && playT < 2.6;
-      if (vi === 0) { var ue = eva.m.userData; ue.arm.rotation.z = playing && playT < 2.6 ? -2.5 + Math.sin(t * 12) * 0.35 : -0.1; if (playing && playT >= 2.6) { va.m.rotation.y = 0.5; } }
-      if (playing && !(vi === 0 && playT < 2.6)) { va.m.userData.head.rotation.x = Math.sin(t * 9) * 0.08 - 0.05; va.m.userData.arm.rotation.z = -0.8 + Math.sin(t * 5) * 0.4; va.m.userData.armL.rotation.z = 0.8 - Math.sin(t * 6) * 0.4; }
-      rings.forEach(function (rm, i) { var q = (t * 0.7 + i / rings.length) % 1; rm.visible = playing; rm.scale.setScalar(0.4 + q * 4); rm.material.opacity = 0.7 * (1 - q); rm.position.z = -1.4 + q * 1.4; });
-      cones.forEach(function (c, i) { var b = playing ? 1 + Math.abs(Math.sin(t * 14 + i)) * (c.isGroup ? 0.03 : 0.12) : 1; c.scale.set(b, c.isGroup ? b : 1, b); });
+      if (vi !== lastR) { lastR = vi; playT = 0; fired = {}; }
+      if (!playing) {
+        [bEva, bLan, bR, bO, bL, phone].forEach(function (l) { l.visible = false; }); sweat.forEach(function (l) { l.visible = false; }); ringsAt(null, false, t);
+        if (V.reveal) { cam(1.2, 2.7, 7.8, 0.2, 1.3, -0.4, 1); }
+        return;
+      }
+      playT += dt; var u = playT;
+      if (vi === 0) {
+        /* ---- Lancelot croise Eva ---- */
+        once('s', function () { lan.put(X0 - 4.5, 0.6, Math.PI / 2); eva.put(X0 + 4.5, 0.6, -Math.PI / 2); lan.go(X0 - 0.55, 0.6, Math.PI / 2); eva.go(X0 + 0.55, 0.6, -Math.PI / 2); lan.pose = eva.pose = ''; lan.m.rotation.z = 0; });
+        once('hi', function () {}); 
+        if (u > 2.9) { eva.face = -Math.PI / 2 + 0.25; var ue = eva.m.userData; ue.arm.rotation.z = u < 5.2 ? -2.5 + Math.sin(t * 12) * 0.35 : -0.1; }
+        bEva.visible = u > 2.9 && u < 5.4; bEva.position.set(eva.m.position.x, 2.0, eva.m.position.z);
+        if (u > 3.0 && u < 3.1) once('chime', function () { ev('chime'); });
+        var panic = u > 4.6; lan.tag.visible = eva.tag.visible = !panic;
+        if (panic) {
+          once('panic', function () { ev('shout'); });
+          lan.face = 0.35; var ul = lan.m.userData;
+          lan.m.rotation.z = Math.sin(t * 38) * 0.05; ul.head.rotation.x = Math.sin(t * 9) * 0.1;
+          ul.arm.rotation.z = -1.6 + Math.sin(t * 11) * 0.7; ul.armL.rotation.z = 1.6 - Math.sin(t * 13) * 0.7;
+          bLan.visible = true; bLan.set(ZH[Math.floor((u - 4.6) / 1.8) % ZH.length]); bLan.position.set(lan.m.position.x + 0.1, 1.62, lan.m.position.z + 0.3);
+          sweat.forEach(function (l, i) { var k = (t * 1.3 + i / 3) % 1; l.visible = true; l.position.set((i - 1) * 0.28, 1.25 - k * 0.5, 0.25); l.material.opacity = 1 - k; });
+          var hp = lan.m.position.clone(); hp.y = 1.0; ringsAt(hp, true, t);
+          cam(X0 - 0.55 + 1.1, 1.35, 0.6 + 2.8, X0 - 0.55, 1.05, 0.6, Math.min(1, dt * 3));
+        } else {
+          bLan.visible = false; sweat.forEach(function (l) { l.visible = false; }); ringsAt(null, false, t);
+          cam(X0, 2.0, 6.5, X0, 1.0, 0.2, u < 0.1 ? 1 : Math.min(1, dt * 2));
+        }
+      } else {
+        /* ---- le grenier : la daronne appelle ---- */
+        once('s', function () { att.forEach(function (a) { a.pose = 'phone'; a.face = Math.PI; if (a.tag) a.tag.visible = true; }); });
+        scrM.color.setHSL((t * 0.15) % 1, 0.7, 0.5 + Math.sin(t * 7) * 0.08); tvl.color.copy(scrM.color);
+        var ring = u > 1.8 && u < 4.4, ans = u >= 4.4;
+        if (ring) { once('ring1', function () { ev('ring'); }); if (u > 3.0) once('ring2', function () { ev('ring'); }); }
+        phone.visible = ring; phone.position.set(raph.m.position.x, 1.75 + Math.abs(Math.sin(t * 12)) * 0.1, raph.m.position.z);
+        if (ans) {
+          raph.pose = ''; var ur = raph.m.userData; ur.arm.rotation.z = -2.7; ur.arm.rotation.x = -0.4; ur.head.rotation.z = -0.12;
+          att[0].pose = att[2].pose = ''; att[0].face = Math.PI + 0.6; att[2].face = Math.PI - 0.6;
+          bR.visible = u < 6.4; bR.position.set(raph.m.position.x, 1.5, raph.m.position.z);
+          bL.visible = u > 6.6 && u < 9; bL.position.set(att[0].m.position.x, 1.5, att[0].m.position.z);
+          bO.visible = u > 7.4 && u < 10; bO.position.set(att[2].m.position.x, 1.5, att[2].m.position.z);
+          var hp2 = raph.m.position.clone(); hp2.x -= 0.25; hp2.y = 1.0; ringsAt(hp2, true, t);
+          cam(X1 + 0.5, 1.75, -2.0, X1 + 0.1, 0.75, 0.95, Math.min(1, dt * 2.5)); att.forEach(function (a) { if (a.tag) a.tag.visible = false; });
+        } else {
+          ringsAt(null, false, t);
+          cam(X1 + 3.0, 1.9, -1.9, X1 - 0.2, 0.9, 0.4, u < 0.1 ? 1 : Math.min(1, dt * 2));
+        }
+      }
     });
     S.start();
     return {
