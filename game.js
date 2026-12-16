@@ -58,7 +58,7 @@
     ['Les médias', 'Tu t\'informes en consultant toutes les sources à disposition.', 'Tu es team Baba et tu aimes bien Pascal Praud, de toute façon on peut plus rien dire.'],
     ['Les enfants', 'Ta fille sort avec un Noir et tu es dégoûté de la vie.', 'Ta fille sort avec un Noir et il n\'y a aucun souci pour toi.'],
     ['L\'ère du « wokisme »', 'Ils abusent de mettre des personnes de couleur à toutes les sauces au cinéma.', 'C\'est normal de voir des nains noirs dans le Seigneur des Anneaux.'],
-    ['L\'élection', 'Un mec qui vote Le Pen est raciste.', 'Un mec qui vote Le Pen veut juste retrouver sa France.']
+    ['Dernière question : lequel est Yohan ?', 'Celui de gauche', 'Celui de droite', 'mbappe']
   ];
   var CRI = [
     { who: 'Lancelot devant Eva Royant', key: 'lancelot', secs: 16, ask: 'Écoute la TV (une seule écoute) : Eva lui dit bonjour, que lui répond Lancelot en chinois ?', opts: ['Tu m\'as pas dit bonjour hier', 'Trop fraîche aujourd\'hui, je te mets à 9 sur ta propre échelle', 'On fait ça vite et on dort', 'MAIS NON EVA EN CORÉE ??'], ok: 2 },
@@ -844,7 +844,7 @@
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
-    raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
+    raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.', 'Dernière question : Mbappé ou Yohan ? Bonne réponse +1, mauvaise réponse −2.'], null],
     unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
     piscine: ['🚣', ['Chacun pilote sa barque avec le joystick de son téléphone.', 'FONCER : charge une barque pour la jeter à l\'eau.', 'Au bout de 45 s, Hortense fait des vagues. Le dernier à flot gagne.'], null]
   };
@@ -960,9 +960,18 @@
     var score = {}; ids().forEach(function (id) { score[id] = 0; }); mini3d('quiz');
     for (var i = 0; i < QUIZ.length; i++) {
       var q = QUIZ[i], V = { k: 'quiz', i: i, q: q, voted: [], reveal: null, score: score, until: Date.now() + 15000 }; G.view = V; changed(); music('seconds', false, 0.5);
+      if (q[3] === 'mbappe') { V.yo = rnd(2) ? 'A' : 'B'; needMusic('mbappe'); }
       var ans = {};
-      await askAll(ids(), { t: 'choice', title: 'Question ' + (10 - i) + ' · ' + q[0], opts: [['A', 'A · ' + q[1]], ['B', 'B · ' + q[2]]] }, 15000, null, function (id, v) { if (v) { ans[id] = v; V.voted.push(id); changed(); } });
+      await askAll(ids(), { t: 'choice', title: q[3] ? q[0] : 'Question ' + (10 - i) + ' · ' + q[0], opts: [['A', 'A · ' + q[1]], ['B', 'B · ' + q[2]]] }, 15000, null, function (id, v) { if (v) { ans[id] = v; V.voted.push(id); changed(); } });
       var A = Object.keys(ans).filter(function (id) { return ans[id] === 'A'; }), B = Object.keys(ans).filter(function (id) { return ans[id] === 'B'; });
+      if (V.yo) {
+        /* Mbappé ou Yohan : bonne réponse +1, mauvaise −2 (et pas de réponse = raté aussi) */
+        var good = V.yo === 'A' ? A : B, bad = ids().filter(function (id) { return good.indexOf(id) < 0; });
+        good.forEach(function (id) { score[id]++; }); bad.forEach(function (id) { score[id] -= 2; });
+        V.reveal = { A: A, B: B, bad: bad }; V.until = 0; stopMusic(); changed();
+        if (bad.length) { if (window.PakaSFX) window.PakaSFX.music('mbappe', true, 1); await sleep(4200); } else { sfx('right'); await sleep(3500); }
+        stopMusic(); continue;
+      }
       var win = A.length > B.length ? A : B.length > A.length ? B : A.concat(B);
       win.forEach(function (id) { score[id]++; });
       V.reveal = { A: A, B: B }; V.until = 0; stopMusic(); changed();
@@ -1095,6 +1104,19 @@
     },
     quiz: function (v) {
       var q = v.q, R = v.reveal;
+      if (v.yo) {
+        var face = function (k) {
+          var yo = v.yo === k, col = k === 'A' ? '#4DA3FF' : '#FF3E8A';
+          return '<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.8em 1.4em;border-color:' + col + '"><b class="bun" style="color:' + col + ';font-size:1.6em">' + k + '</b>' +
+            '<img src="mii/' + (yo ? 'yohan' : 'mbappe') + '.svg" style="width:11em;height:11em;border-radius:50%;background:#1A1D33">' +
+            (R ? '<div class="h2" style="color:' + (yo ? '#7BE36B' : '#FFD36B') + '">' + (yo ? 'Yohan' : 'Mbappé') + '</div>' : '<div class="h2">' + (k === 'A' ? 'À gauche' : 'À droite') + '</div>') + '</div>';
+        };
+        var badN = R ? R.bad.map(function (id) { return P(id) ? P(id).n : id; }) : [];
+        return hud('Dernière question · si tu es raciste, tu confonds Mbappé et Yohan' + timer(v), 'Lequel est Yohan ?',
+          '<div style="position:absolute;top:5.5em;left:50%;transform:translateX(-50%);display:flex;gap:4em;align-items:center">' + face('A') + face('B') + '</div>' +
+          hudBottom(R ? (badN.length ? '<div class="h2 sh" style="color:#FF4D5E">Raciste détecté : ' + esc(badN.join(', ')) + ' · −2 points</div>' : '<div class="h2 sh" style="color:#7BE36B">Personne ne les a confondus 👏</div>') + '<div class="sub sh">Bonne réponse : +1 point</div>'
+            : '<div class="sub sh">' + v.voted.length + ' / ' + G.players.length + ' ont voté · mauvaise réponse = −2 points</div>'));
+      }
       function opt(k, txt, list) { return '<div class="card qopt" style="border-color:' + (k === 'A' ? '#4DA3FF' : '#FF3E8A') + '"><b class="bun" style="color:' + (k === 'A' ? '#4DA3FF' : '#FF3E8A') + ';font-size:1.6em">' + k + '</b> ' + esc(txt) + (R ? '<div class="bun" style="margin-top:.3em">' + list.length + ' vote' + (list.length > 1 ? 's' : '') + '</div>' : '') + '</div>'; }
       return hud('Blind Test raciste · question ' + (10 - v.i) + timer(v), esc(q[0]),
         '<div class="hud3b" style="flex-direction:row;align-items:flex-end;justify-content:space-between">' + opt('A', q[1], R ? R.A : []) + (R ? '' : '<div class="sub sh" style="align-self:center">' + v.voted.length + ' / ' + G.players.length + ' ont voté</div>') + opt('B', q[2], R ? R.B : []) + '</div>');
