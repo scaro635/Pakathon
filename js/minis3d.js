@@ -329,10 +329,11 @@
     var lamp1 = new T.PointLight(0xFFB060, 0.5, 6); lamp1.position.set(X1 + 3, 2.2, 0); scene.add(lamp1);
     var clock = S.label('23 h 47 · 🎮', { col: '#FFD36B', h: 0.3 }); clock.position.set(X1 + 2.4, 1.7, -4.3);
     var att = [['Lancelot', -1.1], ['Raphael', 0], ['Oscar', 1.1]].map(function (q) {
-      var a = S.actor({ id: '__a' + q[0], name: q[0], color: '#F2EFE6' }, { traits: trOf(q[0]), tag: true }); a.put(X1 + q[1], 0.95, Math.PI); a.face = Math.PI; a.ride = -0.08; return a;
+      var a = S.actor({ id: '__a' + q[0], name: q[0], color: '#F2EFE6' }, { traits: trOf(q[0]), tag: true }); a.put(X1 + q[1], 1.12, Math.PI); a.face = Math.PI; a.ride = 0.1; return a;
     });
     var raph = att[1];
-    var phone = S.label('📱 MAMAN', { col: '#FF4D5E', h: 0.34 }); phone.visible = false;
+    var phone = S.label('📞 APPEL ENTRANT\n👩 MAMAN DE RAPH', { col: '#F2EFE6', bg: '#1E8E4E', border: '#FFFFFF', h: 0.36, depthTest: false }); phone.visible = false;
+    var phone2 = S.label('📞 MAMAN DE RAPH\nen ligne…', { col: '#F2EFE6', bg: '#1E8E4E', border: '#FFFFFF', h: 0.13, depthTest: false }); phone2.visible = false;
     var bR = bub('Allô maman ?'), bO = bub('😬', '#07080F'), bL = bub('Oh non…', '#07080F');
     var rings = []; for (var r = 0; r < 5; r++) { var rm = add(new T.TorusGeometry(0.4, 0.03, 6, 32), S.basic(0x3EE6E0, 0.7), 0, 0, 0); rm.castShadow = false; rm.visible = false; rings.push(rm); }
     var playT = 0, lastR = -1, fired = {};
@@ -384,7 +385,11 @@
         scrM.color.setHSL((t * 0.15) % 1, 0.7, 0.5 + Math.sin(t * 7) * 0.08); tvl.color.copy(scrM.color);
         var ring = u > 1.8 && u < 4.4, ans = u >= 4.4;
         if (ring) { once('ring1', function () { ev('ring'); }); if (u > 3.0) once('ring2', function () { ev('ring'); }); }
-        phone.visible = ring; phone.position.set(raph.m.position.x, 1.75 + Math.abs(Math.sin(t * 12)) * 0.1, raph.m.position.z);
+        /* assis sur le canapé : cuisses à l'horizontale vers la télé */
+        att.forEach(function (a) { a.m.userData.legs.forEach(function (lg) { lg.rotation.x = -1.45; lg.rotation.z = 0; }); });
+        phone.visible = ring; phone2.visible = ans && u < 8;
+        if (ring) phone.position.set(raph.m.position.x, 1.55 + Math.abs(Math.sin(t * 12)) * 0.06, raph.m.position.z - 0.5);
+        phone2.position.set(raph.m.position.x + 0.5, 1.22, raph.m.position.z - 0.45);
         if (ans) {
           raph.pose = ''; var ur = raph.m.userData; ur.arm.rotation.z = -2.7; ur.arm.rotation.x = -0.4; ur.head.rotation.z = -0.12;
           att[0].pose = att[2].pose = ''; att[0].face = Math.PI + 0.6; att[2].face = Math.PI - 0.6;
