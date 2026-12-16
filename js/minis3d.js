@@ -100,7 +100,7 @@
         walkers.push(m);
       });
       K.miiStep(walkers, cam, dt, S._mv);
-      S.actors.forEach(function (a) { if (a.m.visible && !(a.tgt && a.m.position.distanceTo(a.tgt) > 0.05 && a.pose !== 'cheer')) poseStep(a, dt); else if (a.m.visible) { a.m.position.y = 0; a.m.userData.head.rotation.x = 0; } });
+      S.actors.forEach(function (a) { if (a.m.visible && !(a.tgt && Math.hypot(a.m.position.x - a.tgt.x, a.m.position.z - a.tgt.z) > 0.05 && a.pose !== 'cheer')) poseStep(a, dt); else if (a.m.visible) { a.m.position.y = 0; a.m.userData.head.rotation.x = 0; } });
       S.upd.forEach(function (f) { f(dt, S.t); });
       renderer.render(scene, cam);
       raf = requestAnimationFrame(frame);
