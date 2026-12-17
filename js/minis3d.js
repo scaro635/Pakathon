@@ -1243,6 +1243,7 @@
         flat('🌲 La forêt, de nuit…', '#B8D0FF', 0.45, 0, 1.7, -3.6, 2.4); if (A.tag) A.tag.visible = false; });
       at(2.6, function () { line('« Petite route tranquille 🎶 »', 2.2); });
       at(4.4, function () { beast.visible = true; BZ = -29.4; BX = 0.2; });
+      at(4.6, function () { ev('sgm'); }); // la musique, 3 s avant le choc
       at(6.0, function () { line('« C\'EST QUOI ÇA ?! 😱 »', 1.6, '#FF8C96'); });
       at(7.6, function () { hit = true; V = 0; shake = 1.4; crack.visible = true; flyT = 0; ev('hit');
         flat('BAM !', '#FF4D5E', 0.6, 0, 1.7, -3.4, 1.2); });

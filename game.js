@@ -860,7 +860,7 @@
         /* de nuit en forêt, Lancelot percute le serpent sanglier (vue depuis la banquette arrière) */
         var dnS, dPS = new Promise(function (r) { dnS = guard(r); }); needMusic('sanglier');
         stopMusic(); G.view = { k: 'duo', title: '🐗 Le serpent sanglier', sub: '', color: '#7BE36B' };
-        mount3d({ mode: 'mini', kind: 'duo', duo: 'sg', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnS(); else if (e === 'hit') music('sanglier', true, 1.8); else if (e !== 'ready') sfx(e); } });
+        mount3d({ mode: 'mini', kind: 'duo', duo: 'sg', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnS(); else if (e === 'sgm') music('sanglier', true, 1.8); else if (e === 'hit') {} else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dnS(); });
         await dPS; stopMusic(); await backFx([p], 6, 'Le serpent sanglier', 3); break;
       }
