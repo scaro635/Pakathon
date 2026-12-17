@@ -48,7 +48,7 @@
     tour: ['Ish ish', ['Fais le tour de la maison avec une balle de ping-pong au pied.', 'En disant « ish ish » et en te léchant les babines.']],
     pona: ['Pona Nini', ['Mets Pona Nini de Tiakola en boucle dans ton casque.', 'Pendant tout un tour, sans l\'enlever.']],
     lisse: ['Trop lisse', ['Les autres lancent un sujet.', 'Oscar doit prendre position, clairement.']],
-    pfut: ['La vidéo de Pfut', ['Ael doit regarder cette vidéo en entier, devant le groupe.', 'Scanne le QR code (ou ouvre le lien) et lance-la.'], 'https://www.youtube.com/watch?v=BDCB732B9_M'],
+    pfut: ['Le son mystère', ['Ael doit écouter cette vidéo en fond, dans ses écouteurs, jusqu\'au bout.', 'Interdit de dire aux autres ce que c\'est.', 'Scanne le QR code (ou ouvre le lien) et lance-la.'], 'https://www.youtube.com/watch?v=BDCB732B9_M'],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
   var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Piscine d\'Hortense']];
