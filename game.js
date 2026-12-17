@@ -679,7 +679,7 @@
     { a: 'Lancelot', b: 'Raphael', run: async function (L, R) {
       var h = duoScene('lr', L, R, '💆 Ils ont voulu tester quelque chose', 'Lancelot et Raphael sur la même case : direction le salon de massage. 10 cases en arrière pour les deux.', '#FF4D5E');
       needMusic('massage'); // l'audio (10 s) démarre quand ils entrent au salon
-      await h.end; stopMusic(); L.pos = Math.max(0, L.pos - 10); R.pos = Math.max(0, R.pos - 10); sfx('whoosh'); } },
+      await h.end; stopMusic(); await backFx([L, R], 10, 'Le salon de massage'); } },
     { a: 'Raphael', b: 'Yohan', run: async function (A, B) {
       var h = duoScene('ry', A, B, '💸 Le prêt éternel', 'Raphael et Yohan font un shi fu mi. Le perdant « prête » 3 canettes à l\'autre… et ne les reverra jamais.', '#FFD36B');
       await h.ready; var r = await chifoumi(A, B, 'Shi fu mi : qui prête ?', h);
@@ -697,7 +697,7 @@
       await h.end; block([A, B], 'le 2v2 avec Emma et Elisa'); } },
     { a: 'Oscar', b: 'Julien', run: async function (A, B) {
       var h = duoScene('oj', A, B, '🐇 Un lapin !', 'Un lapin passe à côté d\'Oscar et Julien. Ils le poursuivent : 6 cases en arrière pour les deux.', '#7BE36B');
-      await h.end; A.pos = Math.max(0, A.pos - 6); B.pos = Math.max(0, B.pos - 6); } },
+      await h.end; await backFx([A, B], 6, 'Le lapin les a emmenés loin'); } },
     { a: 'Julien', b: 'Lancelot', run: async function (A, B) {
       var h = duoScene('jl', A, B, '👴 Le combat des darons', 'Philippe (le daron de Julien) et Marc (le daron de Lancelot) débarquent et se battent. Le fils du gagnant prend 1 canette à l\'autre.', '#4DA3FF');
       await h.ready; var r = await chifoumi(A, B, 'Shi fu mi des darons', h, ['Philippe', 'Marc']);
@@ -783,6 +783,26 @@
       setTimeout(fin, 45000);
     });
   }
+  /* écran de résultat bien visible après un malus (recul) ou un bonus (canettes, cases) */
+  function names(ps) { return ps.map(function (q) { return q.n; }).join(' et '); }
+  async function backFx(ps, n, why, cans) {
+    ps.forEach(function (q) { q.pos = Math.max(0, q.pos - n); });
+    var pl = ps.length > 1;
+    G.view = { k: 'card', icon: '⏪', title: names(ps) + (pl ? ' reculent' : ' recule') + ' de ' + n + ' cases', color: '#FF4D5E', dim: true,
+      sub: esc(why) + (cans ? '<br><b>' + (pl ? 'Chacun ' : '') + '−' + cans + ' 🥫</b>' : '') + '<br>' + ps.map(function (q) { return esc(q.n) + ' → case ' + q.pos; }).join(' · ') };
+    changed(); sfx('malus');
+    if (cans) ps.forEach(function (q) { addCans(q, -cans, why); });
+    await sleep(3200);
+  }
+  async function gainFx(p, n, why, from) {
+    if (from) n = Math.min(n, from.cans); // on ne prend que ce que l'autre a
+    if (n <= 0) { G.view = { k: 'card', icon: '🥫', title: from.n + ' n\'a plus une canette', sub: esc(why) + '<br>' + esc(p.n) + ' repart les mains vides.', dim: true }; changed(); await sleep(2800); return; }
+    G.view = { k: 'card', icon: '🥫', title: p.n + ' gagne ' + n + ' canettes', color: '#7BE36B', dim: true,
+      sub: esc(why) + (from ? '<br><span class="muted">prises à ' + esc(from.n) + '</span>' : '') };
+    changed();
+    if (from) steal(from, p, n, why); else addCans(p, n, why);
+    await sleep(3200);
+  }
   async function validate(p, title) {
     var ids = ['_tv'].concat(G.players.filter(function (q) { return q.id !== p.id; }).map(function (q) { return q.id; }));
     var r = await askAny(ids, { t: 'choice', title: title, sub: 'Le groupe décide', opts: [['ok', '✅ C\'est bon', 0, 0], ['ko', '❌ Raté · −3']] });
@@ -799,7 +819,7 @@
     G.view = { k: 'none' }; changed();
     var others = G.players.filter(function (q) { return q.id !== p.id; });
     switch (ev) {
-      case 'charles': await myst3d(p, ev); addCans(p, 6, 'Charles Traiteur'); break;
+      case 'charles': await myst3d(p, ev); await gainFx(p, 6, 'Charles Traiteur régale'); break;
       case 'perruque': {
         /* 1. la voiture arrive : « mets une perruque » · 2. l'écran du défi, en vrai · 3. l'animation où il la met */
         await myst3d(p, ev, null, { to: 4.6 });
@@ -811,31 +831,31 @@
         await myst3d(p, ev, null, { from: 5.3, to: 10.9 }); tourMusic();
         await validate(p, 'Raphael a mis un truc sur sa tête à temps ?'); break;
       }
-      case 'afida': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -4, 'le taxi d\'Afida'); break;
+      case 'afida': await myst3d(p, ev); await backFx([p], 6, 'Le taxi d\'Afida', 4); break;
       case 'djschneck': {
         /* DJ Schneck mixe sur sa case, ses fans l'emportent 3 cases plus loin (même son que l'ancien caméléon) */
         var dnD, dPD = new Promise(function (r) { dnD = guard(r); }); needMusic('bilalcam');
         stopMusic(); G.view = { k: 'duo', title: '🎧 DJ Schneck', sub: 'Bilal mixe sur sa case… et ses fans l\'emportent 3 cases plus loin.', color: '#2ECC71' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'dj', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnD(); else if (e === 'dj') music('bilalcam', true, 1); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dnD(); });
-        await dPD; stopMusic(); p.pos = Math.min(END - 1, p.pos + 3); toast('🎧 ' + esc(p.n) + ' avance de 3 cases'); await sleep(800); break;
+        await dPD; stopMusic(); p.pos = Math.min(END - 1, p.pos + 3); G.view = { k: 'card', icon: '⏩', title: p.n + ' avance de 3 cases', sub: 'Ses fans l\'ont porté jusqu\'à la case ' + p.pos, color: '#7BE36B', dim: true }; changed(); sfx('plus'); await sleep(3200); break;
       }
-      case 'police': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'contrôle de police'); break;
+      case 'police': await myst3d(p, ev); await backFx([p], 6, 'Contrôle de police', 1); break;
       case 'chienfou': {
         var rich = others.slice().sort(function (a, b) { return b.cans - a.cans; })[0];
         var tid = await askT(p.id, { t: 'choice', title: 'Chien fou : qui tu croques ?', sub: 'Tu lui prends jusqu\'à 5 canettes.', opts: others.map(function (q) { return [q.id, q.n + ' · ' + q.cans + ' 🥫']; }) }, 25000, rich.id);
-        var tq = P(tid) || rich; await myst3d(p, ev, tq); steal(tq, p, 5, 'chien fou'); break;
+        var tq = P(tid) || rich; await myst3d(p, ev, tq); await gainFx(p, 5, 'Chien fou a croqué ' + tq.n, tq); break;
       }
-      case 'fomo': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'FOMO'); break;
-      case 'youssef': await myst3d(p, ev); addCans(p, 5, 'Youssef'); break;
-      case 'baby': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'sa baby est partie'); break;
-      case 'boubou': await myst3d(p, ev); addCans(p, 5, 'le boubou magique'); break;
-      case 'tentatrices': await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'le bisou de Ruben'); break;
+      case 'fomo': await myst3d(p, ev); await backFx([p], 6, 'FOMO', 1); break;
+      case 'youssef': await myst3d(p, ev); await gainFx(p, 5, 'Youssef'); break;
+      case 'baby': await myst3d(p, ev); await backFx([p], 6, 'Sa baby est partie', 1); break;
+      case 'boubou': await myst3d(p, ev); await gainFx(p, 5, 'Le boubou magique'); break;
+      case 'tentatrices': await myst3d(p, ev); await backFx([p], 6, 'Le bisou de Ruben', 1); break;
       case 'ronfle': {
         var near = others.slice().sort(function (a, b) { return Math.abs(a.pos - p.pos) - Math.abs(b.pos - p.pos); })[0];
-        await myst3d(p, ev, near); steal(near, p, 5, 'onde de choc'); break;
+        await myst3d(p, ev, near); await gainFx(p, 5, 'Les bruits de bouche de Julien lui rapportent des canettes', near); break;
       }
-      case 'pool': await hortenseMsg(p); await myst3d(p, ev); p.pos = Math.max(0, p.pos - 6); addCans(p, -1, 'pool party'); break;
+      case 'pool': await hortenseMsg(p); await myst3d(p, ev); await backFx([p], 6, 'La pool party', 1); break;
       case 'check': {
         /* Check humide : Oscar checke tout le monde, chacun note la moiteur sur son téléphone */
         tourMusic();
@@ -855,7 +875,7 @@
         stopMusic(); G.view = { k: 'duo', title: '😴 Le réveil d\'Ael', sub: 'À Barcelone, Ael envoie tout le monde balader et s\'en va… il se réveille sur un banc, tabassé par des crackheads qui lui piquent sa thune. 6 cases en arrière, −3 canettes.', color: '#B98CFF' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'sl', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnB(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dnB(); });
-        await dPB; p.pos = Math.max(0, p.pos - 6); addCans(p, -3, 'les crackheads du banc'); await sleep(1200); break;
+        await dPB; await backFx([p], 6, 'Les crackheads du banc lui ont piqué sa thune', 3); break;
       }
       case 'cloche': {
         /* Ael sonne la cloche pour des capotes : il choisit qui lui en apporte */
@@ -865,7 +885,7 @@
         stopMusic(); G.view = { k: 'duo', title: '🔔 La cloche d\'Ael', sub: 'Ael sonne la cloche : il lui faut des capotes. ' + esc(bq.n) + ' court les lui apporter… et lui laisse 3 canettes.', color: '#FF9F43' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'cl', players: [{ id: p.id, name: p.n, color: p.c }, { id: bq.id, name: bq.n, color: bq.c }], onEvent: function (e) { if (e === 'end') dn(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dn(); });
-        await dP; steal(bq, p, 3, 'la cloche d\'Ael'); await sleep(1200); break;
+        await dP; await gainFx(p, 3, 'La cloche d\'Ael : ' + bq.n + ' a apporté les capotes', bq); break;
       }
       case 'top100': {
         tourMusic();
