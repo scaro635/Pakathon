@@ -260,7 +260,7 @@
   function showBoard(cur) { mount3d({ players: G.players.map(function (p) { return bp(p); }), current: cur ? cur.n : null }); }
   /* scène 3D d'un mini-jeu : elle suit G.view à chaque rendu */
   function mini3d(kind) { var pl = G.players.map(function (p) { return { id: p.id, name: p.n, color: p.c }; }); if (kind === 'schlass') mount3d({ mode: 'schlass', live: true, players: pl, onEvent: schlassSfx }); else mount3d({ mode: 'mini', kind: kind, players: pl, onEvent: kind === 'cri' || kind === 'galop' ? function (n) { sfx(n); } : undefined }); }
-  function schlassSfx(n) { if (n === 'pee') sfx('splash'); else if (n === 'laugh') sfx('event'); else if (n === 'angry') sfx('shout'); else if (n === 'run') sfx('whoosh'); else if (n.indexOf('poof') === 0) sfx('whoosh'); else if (n.indexOf('stab') === 0) clip('stab', 1); else if (n.indexOf('hit_') === 0) sfx('perte'); else if (n === 'win') sfx('fanfare'); }
+  function schlassSfx(n) { if (n === 'pee') sfx('splash'); else if (n === 'laugh') sfx('event'); else if (n === 'angry') sfx('shout'); else if (n === 'run') sfx('whoosh'); else if (n.indexOf('poof') === 0) sfx('whoosh'); else if (n.indexOf('stab') === 0) clip('stab', 1); else if (n === 'win') sfx('fanfare'); }
   function clear3d() { if (board) { try { board.dispose(); } catch (e) {} board = null; } stageEl.innerHTML = ''; }
 
   /* ---------- diffusion vers les téléphones ---------- */
