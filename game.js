@@ -862,6 +862,7 @@
       case 'tentatrices': await myst3d(p, ev); await backFx([p], 6, 'Le bisou de Ruben', 1); break;
       case 'ronfle': {
         var near = others.slice().sort(function (a, b) { return Math.abs(a.pos - p.pos) - Math.abs(b.pos - p.pos); })[0];
+        G.view = { k: 'duo', title: '😴 Julien ronfle', sub: 'Les bruits de bouche de Julien lui rapportent des canettes 🥫', color: '#7BE36B' }; changed();
         await myst3d(p, ev, near); await gainFx(p, 5, 'Les bruits de bouche de Julien lui rapportent des canettes', near); break;
       }
       case 'pool': await hortenseMsg(p); await myst3d(p, ev); await backFx([p], 6, 'La pool party', 1); break;
