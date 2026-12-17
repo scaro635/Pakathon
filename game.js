@@ -1136,7 +1136,7 @@
   MG.galop = async function () {
     var rid = shuffle(RIDERS); // les 5 courent, dans un ordre de couloirs au hasard
     var bets = {}, V = { k: 'galop', phase: 'bet', riders: rid, bets: bets, voted: [], until: Date.now() + 60000, seed: 1 + rnd(9999) };
-    mini3d('galop'); G.view = V; changed(); music('pmu', false, 0.5); needMusic('galop1');
+    mini3d('galop'); G.view = V; changed(); stopMusic(); needMusic('galop1'); // pas de musique pendant les paris
     function left() { return V.until - Date.now(); }
     function seen(id) { if (V.voted.indexOf(id) < 0) V.voted.push(id); changed(); }
     var opts = rid.map(function (r, i) { return [i, r.n + ' · cote ' + String(r.o).replace('.', ',')]; });
