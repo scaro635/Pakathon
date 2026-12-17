@@ -39,7 +39,7 @@
     Lancelot: { bonus: 'chienfou', defi: 'top100', malus: 'sanglier' },
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
     Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
-    Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' },
+    Julien: { bonus: 'ronfle', defi: 'pieds', malus: 'pool' },
     Ael: { bonus: 'cloche', malus: 'banc', defi: 'pfut' }
   };
   var MYST_MUSIC = { charles: ['appear', 'charles', true], afida: ['ask', 'afida', true], cameleon: ['cham', 'bilalcam', true], police: ['siren', 'police', false], ronfle: ['sleep', 'ronfle', true], chienfou: ['bark', 'chien', true], fomo: ['buzz', 'fomo', true], boubou: ['robe', 'boubou', false], youssef: ['invoke', 'youssef', true], baby: ['scoot', 'baby', true, 0.9], pool: ['buzz', 'canard', true] };
@@ -439,7 +439,7 @@
         '<div class="h1" style="color:#FF9F43;margin:.3em 0">' + esc(v.title) + '</div>' + v.lines.map(function (l, i) { return '<div class="sub">' + (i + 1) + '. ' + esc(l) + '</div>'; }).join('') +
         (v.url ? (function () { var qr = ''; try { var q = window.qrcode(0, 'M'); q.addData(v.url); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) {} return '<div style="margin:.8em auto 0;display:flex;flex-direction:column;align-items:center;gap:.4em">' + (qr ? '<div style="width:9em;height:9em;background:#fff;border-radius:12px;padding:.3em">' + qr + '</div>' : '') + '<div class="sub" style="color:#3EE6E0;font-size:.95em">' + esc(v.url.replace('https://www.', '')) + '</div></div>'; })() : '') +
         (v.until ? '<div class="h2" style="margin-top:.6em;color:#FFD36B">⏱' + timer(v).replace(' · ', ' ') + '</div>' : '') +
-        (v.voted ? '<div class="sub" style="margin-top:.8em;color:#3EE6E0">' + v.voted.length + ' / ' + v.n + ' ont noté sur leur téléphone</div>' : '<div class="sub muted" style="margin-top:.8em">Le groupe valide · raté = −3 canettes</div>'));
+        (v.voted ? '<div class="sub" style="margin-top:.8em;color:#3EE6E0">' + v.voted.length + ' / ' + v.n + ' ont noté sur leur téléphone</div>' : '<div class="sub muted" style="margin-top:.8em">Le groupe valide · raté = ' + (v.culsec ? '<b style="color:#FFD36B">cul sec 🍺</b>' : '−3 canettes') + '</div>'));
     },
     shop: function (v) {
       var p = P(v.who);
@@ -557,7 +557,7 @@
   /* ---------- écran « Cases mystère » : voir chaque scénario, depuis la salle d'attente ---------- */
   var MYST_NAMES = { charles: 'Charles Traiteur', perruque: 'Mets une perruque', afida: 'Le taxi d\'Alicante', djschneck: 'DJ Schneck', tour: 'Ish ish', police: 'Contrôle de police',
     chienfou: 'Chien fou', top100: 'Top 100 PH', sanglier: 'Le serpent sanglier', youssef: 'Youssef', pona: 'Pona Nini', baby: 'Alexia',
-    boubou: 'Le boubou magique', check: 'Check humide', tentatrices: 'Le bisou de Ruben', ronfle: 'Les bruits de bouche', traquenard: 'Tournage traquenard', pool: 'La pool party',
+    boubou: 'Le boubou magique', check: 'Check humide', tentatrices: 'Le bisou de Ruben', ronfle: 'Les bruits de bouche', traquenard: 'Tournage traquenard', pool: 'La pool party', pieds: 'Le dégustateur',
     cloche: 'La cloche', pfut: 'Subathon', banc: 'Le réveil à Barcelone' };
   var DUO_NAMES = ['💆 Le salon de massage', '💸 Le prêt éternel', '⚽ Pas de passe', '🌴 Juan-les-Pins', '🦆 Le 2v2', '🐇 Un lapin !', '🥊 Le combat des darons'];
   function mystMenuHTML() {
@@ -844,10 +844,13 @@
     if (from) steal(from, p, n, why); else addCans(p, n, why);
     await sleep(3200);
   }
-  async function validate(p, title) {
+  async function validate(p, title, culsec) {
     var ids = ['_tv'].concat(G.players.filter(function (q) { return q.id !== p.id; }).map(function (q) { return q.id; }));
-    var r = await askAny(ids, { t: 'choice', title: title, sub: 'Le groupe décide', opts: [['ok', '✅ C\'est bon', 0, 0], ['ko', '❌ Raté · −3']] });
-    if (r.v === 'ko') addCans(p, -3, 'défi raté'); else { sfx('right'); toast('✅ ' + esc(p.n) + ' a réussi son défi', 'plus'); }
+    var r = await askAny(ids, { t: 'choice', title: title, sub: 'Le groupe décide', opts: [['ok', '✅ C\'est bon', 0, 0], ['ko', culsec ? '❌ Raté · cul sec 🍺' : '❌ Raté · −3']] });
+    if (r.v === 'ko') {
+      if (culsec) { G.view = { k: 'card', icon: '🍺', title: 'CUL SEC, ' + p.n + ' !', sub: 'Défi raté : ton verre, d\'une traite, en vrai.', color: '#FFD36B', dim: true }; changed(); sfx('malus'); await sleep(3500); }
+      else addCans(p, -3, 'défi raté');
+    } else { sfx('right'); toast('✅ ' + esc(p.n) + ' a réussi son défi', 'plus'); }
     await sleep(1200);
   }
   async function mystery(p) {
@@ -947,21 +950,29 @@
         changed(); wait(30000, function () { dn(); });
         await dP; await gainFx(p, 3, 'La cloche d\'Ael : ' + bq.n + ' a apporté les capotes', bq); break;
       }
+      case 'pieds': {
+        tourMusic();
+        G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Julien', sub: 'Entre 0 et 60. Tu sauras après à quoi il sert.', dim: true }; changed();
+        var nj = await askT(p.id, { t: 'num', title: 'Choisis un chiffre', sub: 'Entre 0 et 60. Tu sauras après à quoi il sert.', min: 0, max: 60, step: 5, def: 30 }, 60000, 30);
+        nj = Math.max(0, Math.min(60, Math.round(+nj) || 0));
+        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Le dégustateur 🧦', lines: ['Il a choisi ' + nj + ' : il doit renifler les chaussettes de quelqu\'un pendant ' + nj + ' seconde' + (nj > 1 ? 's' : '') + '.', 'Le groupe choisit les chaussettes.', 'Sans grimacer : à la moindre grimace, c\'est raté.'] }; changed();
+        await validate(p, 'Julien a tenu ses ' + nj + ' s sans grimacer ?', true); break;
+      }
       case 'pona': {
         tourMusic();
         G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Yohan', sub: 'Entre 0 et 20. Tu sauras après à quoi il sert.', dim: true }; changed();
         var np = await askT(p.id, { t: 'num', title: 'Choisis un chiffre', sub: 'Entre 0 et 20. Tu sauras après à quoi il sert.', min: 0, max: 20, step: 1, def: 15 }, 60000, 15);
         np = Math.max(0, Math.min(20, Math.round(+np) || 0));
-        G.view = { k: 'defi', who: p.id, title: 'Pona Nini', lines: ['Il a choisi ' + np + ' : il doit réciter ' + (20 - np) + ' mot' + (20 - np > 1 ? 's' : '') + ' des paroles de Pona Nini (Tiakola).', 'Dans l\'ordre, à voix haute, sans regarder son téléphone.', 'Le groupe compte.'] }; changed();
-        await validate(p, 'Yohan a récité ses ' + (20 - np) + ' mots ?'); break;
+        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Pona Nini', lines: ['Il a choisi ' + np + ' : il doit écouter Pona Nini (Tiakola) ' + (20 - np) + ' fois en entier, dans son casque.', 'Sans l\'enlever et sans zapper, même pendant la partie.', 'Le groupe valide une fois qu\'il a fini.']] }; changed();
+        await validate(p, 'Yohan a écouté Pona Nini ' + (20 - np) + ' fois en entier ?', true); break;
       }
       case 'top100': {
         tourMusic();
         G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Lancelot', sub: 'Entre 0 et 100. Tu sauras après à quoi il sert.', dim: true }; changed();
         var n = await askT(p.id, { t: 'num', title: 'Choisis un chiffre', sub: 'Entre 0 et 100. Tu sauras après à quoi il sert.', min: 0, max: 100, step: 5, def: 70 }, 60000, 70);
         n = Math.max(0, Math.min(100, +n || 0));
-        G.view = { k: 'defi', who: p.id, title: 'Top 100 PH', lines: ['Il a choisi ' + n + ' : il doit citer ' + (100 - n) + ' artistes du top 100 PH.', 'À voix haute, un par un, sans regarder son téléphone.', 'Le groupe compte.'] }; changed();
-        await validate(p, 'Lancelot a cité ses ' + (100 - n) + ' artistes ?'); break;
+        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Top 100 PH', lines: ['Il a choisi ' + n + ' : il doit citer ' + (100 - n) + ' artistes du top 100 PH.', 'À voix haute, un par un, sans regarder son téléphone.', 'Le groupe compte.'] }; changed();
+        await validate(p, 'Lancelot a cité ses ' + (100 - n) + ' artistes ?', true); break;
       }
       default: {
         var d = DEFI[ev]; tourMusic();
