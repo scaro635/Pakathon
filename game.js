@@ -361,7 +361,7 @@
     topEl.innerHTML = G.phase === 'game' && !G.quick ? '<span class="pill">Tour ' + G.round + ' / ' + MAXR + '</span>' + (G.round === HAPPY ? '<span class="pill" style="color:#FFD36B">🍻 Happy hour · boissons −50 %</span>' : '') + (G.round === MAXR ? '<span class="pill" style="color:#FF4D5E">Dernier tour !</span>' : '') +
       '<span class="pill" style="color:#3EE6E0">' + (roomOK ? '📱 manettes actives' : '📺 tout sur la TV') + '</span>' : '';
     // joueurs
-    hudEl.innerHTML = G.phase === 'game' ? G.players.map(function (p) {
+    hudEl.innerHTML = G.phase === 'game' && !(G.view && G.view.k === 'reveal') ? G.players.map(function (p) {
       return '<div class="chip' + (G.cur === p.id ? ' on' : '') + '">' + av(p) + '<span><b>' + esc(p.n) + '</b><br>🥫 ' + p.cans + ' · 📦 ' + p.packs + '/' + PACKS + ' · case ' + p.pos + '</span>' + (G.claims[p.id] ? ' 📱' : '') + '</div>';
     }).join('') : '';
     renderPanel();
@@ -454,6 +454,15 @@
       return fullCard('<div class="h2" style="margin-bottom:.6em">' + esc(v.title) + '</div><div class="grid" style="text-align:left">' + v.rows.map(function (r, i) {
         var p = P(r[0]); return '<div style="display:flex;align-items:center;gap:.7em;font-size:1.2em"><b class="bun" style="width:1.6em;color:' + (i === 0 ? '#FFD36B' : '#8A8DA8') + '">' + (i + 1) + '</b>' + av(p) + '<b style="min-width:7em">' + esc(p.n) + '</b><span class="muted">' + esc(r[1]) + '</span>' + (r[2] ? '<b style="margin-left:auto;color:#7BE36B">' + esc(r[2]) + '</b>' : '') + '</div>';
       }).join('') + '</div>');
+    },
+    reveal: function (v) {
+      var row = function (id) { var q = P(id), place = v.n - (v.shown.length - v.shown.indexOf(id)) + 1;
+        return '<div style="display:flex;align-items:center;gap:.7em;font-size:' + (v.duel ? '.95em' : '1.15em') + ';padding:' + (v.duel ? '0' : '.2em') + ' .4em"><b class="bun" style="width:2em;color:#8A8DA8">' + place + 'e</b>' + av(q) + '<b style="min-width:7em">' + esc(q.n) + '</b><span class="muted">' + rankStats(q) + '</span></div>'; };
+      var duel = v.duel ? '<div style="display:flex;gap:2.5em;justify-content:center;margin:.6em 0 .9em">' + v.duel.map(function (id) { var q = P(id);
+        return '<div style="text-align:center;font-size:1.6em">' + av(q) + '<div><b>' + esc(q.n) + '</b></div><div style="font-size:1.2em;color:#FFD36B">?</div></div>'; }).join('<div class="h1" style="align-self:center;color:#FF3E8A">VS</div>') + '</div>' : '';
+      return fullCard('<div class="pill" style="display:inline-block">Classement final</div><div class="h1" style="color:#FFD36B">' + esc(v.title) + '</div>' +
+        '<div class="h2" style="min-height:1.3em;color:' + (v.wait ? '#8A8DA8' : '#fff') + '">' + v.sub + '</div>' + duel +
+        (v.shown.length ? '<div style="display:flex;flex-direction:column;gap:.15em;margin-top:.6em;text-align:left;max-width:34em;margin-left:auto;margin-right:auto">' + v.shown.map(row).join('') + '</div>' : ''));
     },
     end: function (v) {
       if (!v.win) return fullCard('<div style="font-size:4em">🌅</div><div class="h1" style="color:#FF4D5E">Tout le monde perd</div><div class="sub">Personne n\'a joué.</div>' + (v.btn ? '<div style="margin-top:1em"><button class="btn y act" id="again">Rejouer</button></div>' : ''));
@@ -1381,10 +1390,28 @@
     }
   };
 
+  /* classement final : les places se dévoilent une par une, de la dernière à la 3e, puis le duel des deux derniers */
+  function rankStats(p) { return '📦 ' + p.packs + ' · 🏆 ' + (p.mw || 0) + ' · 🥫 ' + p.cans; }
+  async function revealRanks(rank) {
+    var n = rank.length; if (n < 2) return;
+    G.cur = null; G.msg = 'Classement final… regardez la TV';
+    G.view = { k: 'reveal', shown: [], n: n, title: 'Le classement final', sub: 'Les places se dévoilent… en commençant par la fin.' }; changed(); sfx('event'); await sleep(3200);
+    for (var i = n - 1; i >= 2; i--) {
+      G.view = { k: 'reveal', shown: rank.slice(i + 1), n: n, title: (i + 1) + 'e place…', sub: '🥁', wait: true }; changed(); sfx('tick'); await sleep(700); sfx('tick'); await sleep(700); sfx('tick'); await sleep(900);
+      G.view = { k: 'reveal', shown: rank.slice(i), n: n, title: (i + 1) + 'e place', sub: esc(P(rank[i]).n) }; changed(); sfx(i === n - 1 ? 'sad' : 'stamp'); await sleep(i === n - 1 ? 2800 : 2200);
+    }
+    var A = P(rank[0]), B = P(rank[1]);
+    var duo = [A, B].sort(function () { return Math.random() - 0.5; });
+    G.view = { k: 'reveal', shown: rank.slice(2), n: n, duel: duo.map(function (q) { return q.id; }), title: 'Plus que deux…', sub: 'L\'un des deux gagne le Pakathon' }; changed(); sfx('event'); await sleep(3500);
+    G.view.sub = '🥁 Et le vainqueur est…'; changed();
+    for (var t = 0; t < 8; t++) { sfx('tick'); await sleep(380 - t * 25); }
+    await sleep(600);
+  }
   async function endGame() {
     stopMusic(); G.cur = null;
     var rank = ids().sort(function (a, b) { var A = P(a), B = P(b); return (b === G.winner) - (a === G.winner) || B.packs - A.packs || (B.mw || 0) - (A.mw || 0) || B.cans - A.cans; });
     var byPoints = !G.winner && rank.length > 0; if (byPoints) G.winner = rank[0];
+    clear3d(); await revealRanks(rank);
     if (G.winner) mount3d({ mode: 'finale', players: [], ranking: rank.map(function (id) { var p = P(id); return { name: p.n, color: p.c }; }), onBoom: function () { sfx('boom'); } });
     else clear3d();
     G.phase = 'end'; G.msg = G.winner ? P(G.winner).n + ' gagne le Pakathon !' : 'Tout le monde perd'; G.view = { k: 'end', win: G.winner, rank: rank, btn: true, pts: byPoints };
