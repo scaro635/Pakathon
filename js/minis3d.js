@@ -1160,11 +1160,161 @@
     };
   }
 
-  var KINDS = { dingo: dingo, cook: cook, cri: cri, pronos: pronos, quiz: quiz, unpop: unpop, duo: duo };
+  /* ================= Galop 1 : l'hippodrome, 4 Bilal à cheval ================= */
+  function galop(S, opt) {
+    var T = S.T, scene = S.scene, add = S.add, toon = S.toon;
+    scene.background = new T.Color(0x2A3A6B); scene.fog = new T.Fog(0x2A3A6B, 26, 60);
+    S.lights({ sky: 0xdfe8ff, ground: 0x1a3a22, hemi: 0.85, sunI: 0.7, sx: 4, sy: 16, sz: 8 });
+    var X0 = -13, X1 = 13, LANES = [-2.1, -0.7, 0.7, 2.1];
+    /* pelouse, piste en sable, lices blanches */
+    S.plane(80, 50, toon(0x2F7A3A), 0, -0.01, 0, -Math.PI / 2).receiveShadow = true;
+    S.plane(40, 6.2, toon(0xB98A5A), 0, 0.01, 0, -Math.PI / 2).receiveShadow = true;
+    var rail = toon(0xF2EFE6);
+    [-3.15, 3.15].forEach(function (z) { add(new T.BoxGeometry(40, 0.08, 0.08), rail, 0, 0.9, z); for (var x = -20; x <= 20; x += 2) add(new T.BoxGeometry(0.08, 0.9, 0.08), rail, x, 0.45, z); });
+    LANES.slice(0, 3).forEach(function (z, i) { S.plane(40, 0.04, S.basic(0xE8D2B0, 0.5), 0, 0.02, (z + LANES[i + 1]) / 2, -Math.PI / 2); });
+    /* ligne d'arrivée à damier + poteau */
+    var chk = S.ctex(64, 256, function (g, w, h) { for (var y = 0; y < 16; y++) for (var x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#fff'; g.fillRect(x * 16, y * 16, 16, 16); } });
+    S.plane(0.6, 6.2, new T.MeshToonMaterial({ map: chk, gradientMap: S.grad }), X1, 0.025, 0, -Math.PI / 2);
+    add(new T.CylinderGeometry(0.08, 0.08, 3.2, 8), toon(0xFF4D5E), X1, 1.6, -3.4);
+    var arr = S.label('🏁 ARRIVÉE', { col: '#FFD36B', h: 0.5 }); arr.position.set(X1, 3.6, -3.4);
+    /* stalles de départ */
+    var gateM = toon(0x3A6FD8);
+    LANES.forEach(function (z) { add(new T.BoxGeometry(1.2, 1.8, 0.08), gateM, X0 - 1.5, 0.9, z - 0.62); add(new T.BoxGeometry(1.2, 1.8, 0.08), gateM, X0 - 1.5, 0.9, z + 0.62); });
+    add(new T.BoxGeometry(1.3, 0.2, 5.4), gateM, X0 - 1.5, 1.9, 0);
+    /* tribunes pleines */
+    var crowd = S.ctex(256, 64, function (g, w, h) { g.fillStyle = '#1A1E30'; g.fillRect(0, 0, w, h); for (var i = 0; i < 260; i++) { g.fillStyle = ['#1B2F6B', '#D8213B', '#F2EFE6', '#3EB1E8', '#FFD36B', '#2ECC71'][i % 6]; g.beginPath(); g.arc((i * 37) % w, (i * 13) % h, 3, 0, 6.3); g.fill(); } });
+    crowd.wrapS = T.RepeatWrapping; crowd.repeat.set(6, 1);
+    var crowdM = new T.MeshToonMaterial({ map: crowd, gradientMap: S.grad });
+    for (var k = 0; k < 5; k++) { var b = add(new T.BoxGeometry(44, 0.6, 1.2), crowdM, 0, 0.3 + k * 0.6, -(5.2 + k * 1.1)); b.castShadow = false; }
+    add(new T.BoxGeometry(44, 0.3, 7), toon(0x8C2030), 0, 3.6, -7.2).castShadow = false;
+    var sign = S.label('🏇 HIPPODROME DE VINCENNES', { col: '#FFD36B', h: 0.55 }); sign.position.set(0, 4.3, -3.9);
+    [[-16, -9], [16, -9], [-16, 9], [16, 9]].forEach(function (q) { add(new T.CylinderGeometry(0.12, 0.15, 9, 8), toon(0x8C8FA3), q[0], 4.5, q[1]); add(new T.BoxGeometry(1.4, 0.7, 0.2), toon(0xFFFFFF, 0xFFFFE0, 1), q[0], 9, q[1]).lookAt(0, 0, 0); });
+
+    /* les 5 Bilal (4 courent) */
+    var BASE = K.MII_TRAITS.Bilal || {};
+    function tr(x) { var o = {}, k2; for (k2 in BASE) o[k2] = BASE[k2]; for (k2 in x) o[k2] = x[k2]; return o; }
+    var LOOK = {
+      shark: { t: tr({ shirt: '#1E2A44', pants: '#1E2A44', hs: 'swept', mouth: 'grin' }), horse: 0x2A1A10, col: '#3EB1E8' },
+      gary: { t: tr({ shirt: '#6B5A3A', pants: '#4A4038', hs: 'curly', hair: '#2A2018', beard: 'full', mouth: 'neutral', shoes: '#4A3A2A' }), horse: 0x9A8A7A, col: '#C9A27A' },
+      dj: { t: tr({ shirt: '#151515', pants: '#151515', hair: '#F3D36B', hs: 'swept' }), horse: 0xF2EFE6, col: '#FF6FB1' },
+      ousmane: { t: tr({ female: true, hs: 'long', lips: '#C0306A', shirt: '#FF6FB1', pants: '#6B2A5A', mouth: 'smile' }), horse: 0x8A5A34, col: '#FF9FD0' },
+      lalbi: { t: tr({ shirt: '#2ECC71', pants: '#1E3A2A' }), horse: 0x5A3A22, col: '#2ECC71' }
+    };
+    function buildHorse(c) {
+      var horse = new T.Group(); scene.add(horse); var hsc = new T.Group(); hsc.scale.setScalar(0.62); horse.add(hsc);
+      var hb = toon(c), hd = toon(0x2A1810), hl = [];
+      add(new T.BoxGeometry(0.62, 0.55, 1.35), hb, 0, 0.95, 0, hsc);
+      var neck = add(new T.BoxGeometry(0.34, 0.75, 0.38), hb, 0, 1.38, 0.62, hsc); neck.rotation.x = 0.55;
+      var hh = add(new T.BoxGeometry(0.3, 0.32, 0.62), hb, 0, 1.72, 0.98, hsc); hh.rotation.x = 0.25;
+      add(new T.BoxGeometry(0.08, 0.2, 0.5), hd, 0, 1.6, 0.5, hsc).rotation.x = 0.55;
+      [-0.1, 0.1].forEach(function (x) { add(new T.ConeGeometry(0.06, 0.18, 6), hb, x, 1.96, 0.85, hsc); add(new T.SphereGeometry(0.04, 6, 6), toon(0x111111), x * 1.6, 1.8, 1.1, hsc); });
+      var tail = add(new T.CylinderGeometry(0.06, 0.12, 0.7, 6), hd, 0, 0.95, -0.8, hsc); tail.rotation.x = -0.6;
+      add(new T.BoxGeometry(0.66, 0.08, 0.6), toon(0xC0283A), 0, 1.26, -0.05, hsc);
+      [[-0.2, 0.5], [0.2, 0.5], [-0.2, -0.5], [0.2, -0.5]].forEach(function (q) { var lg = new T.Group(); lg.position.set(q[0], 0.72, q[1]); hsc.add(lg); add(new T.BoxGeometry(0.14, 0.72, 0.14), hb, 0, -0.36, 0, lg); add(new T.BoxGeometry(0.16, 0.1, 0.17), hd, 0, -0.7, 0, lg); hl.push(lg); });
+      return { g: horse, legs: hl, tail: tail };
+    }
+    function deco(k, a) {
+      var hd = a.m.userData.head, blk = toon(0x111116);
+      if (k === 'shark') { /* costume : cravate rouge, lunettes noires */
+        var tie = add(new T.BoxGeometry(0.06, 0.24, 0.03), toon(0xD8213B), 0, 0.58, 0.125, a.m); tie.castShadow = false;
+        add(new T.BoxGeometry(0.34, 0.07, 0.03), blk, 0, 0.04, 0.235, hd).castShadow = false;
+      }
+      if (k === 'gary') { /* bonnet usé */
+        add(new T.CylinderGeometry(0.24, 0.26, 0.16, 16), toon(0x6A6A5A), 0, 0.19, -0.01, hd); add(new T.SphereGeometry(0.06, 8, 6), toon(0x8A7A6A), 0, 0.3, -0.01, hd);
+      }
+      if (k === 'dj') { /* casque rose */
+        var band = add(new T.TorusGeometry(0.27, 0.025, 6, 20, Math.PI), toon(0xFF6FB1), 0, 0.02, 0, hd); band.castShadow = false;
+        [-1, 1].forEach(function (s) { var cup = add(new T.CylinderGeometry(0.09, 0.09, 0.06, 12), toon(0xFF6FB1), s * 0.26, 0.0, 0, hd); cup.rotation.z = Math.PI / 2; });
+      }
+    }
+    var riders = [], V = { phase: 'bet' }, built = false, raceT = -1, introI = -1, curves = null, sfxT = 0;
+    function build(list) {
+      built = true;
+      list.forEach(function (r, i) {
+        var L = LOOK[r.k] || LOOK.shark, h = buildHorse(L.horse);
+        var a = S.actor({ id: '__r' + i, name: r.n, color: L.col }, { traits: L.t, tag: true }); a.tgt = null; a.face = null;
+        deco(r.k, a);
+        var lab = S.label('', { col: '#FFD36B', h: 0.32 }); lab.visible = false;
+        riders.push({ r: r, k: r.k, a: a, h: h, x: X0, z: LANES[i], lab: lab, back: false });
+      });
+    }
+    /* parcours de chaque cheval : une vitesse qui varie, avec l'événement de son cavalier ; le gagnant passe la ligne en premier */
+    var EVT = {
+      shark: [[0.34, 0.12, 0.12, '📉 LE CAC 40 CHUTE !!'], [0.46, 0.12, 1.7, '📈 ACHAT ACHAT ACHAT']],
+      gary: [[0.4, 0.12, 0.08, '🪙 T\'as pas une pièce ?'], [0.52, 0.1, 1.6, '🍾 IL A EU SA PIÈCE']],
+      dj: [[0.3, 0.12, 0.15, '🎧 IL MIXE EN PLEINE COURSE'], [0.42, 0.12, 1.8, '🙌 SES FANS LE POUSSENT']],
+      ousmane: [[0.44, 0.09, -0.7, '📞 « Bilal, t\'es où ?? »'], [0.53, 0.1, 1.7, '💨 ELLE REPART']],
+      lalbi: [[0.5, 0.1, 0.3, '🙃 IL VOIT RIEN À L\'ENVERS'], [0.62, 0.1, 1.5, '🔥 LALBI REVIENT']]
+    };
+    function makeCurves(win, seed) {
+      var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      var times = riders.map(function (rd, i) { return i === win ? 16.5 : 0; });
+      var rest = riders.map(function (rd, i) { return i; }).filter(function (i) { return i !== win; }).sort(function () { return rnd() - 0.5; });
+      rest.forEach(function (i, j) { times[i] = j === 0 ? 16.5 + 0.35 + rnd() * 0.4 : 17.6 + j * 0.7 + rnd() * 0.6; });
+      return riders.map(function (rd, i) {
+        var N = 300, F = [0], sh = (rnd() - 0.5) * 0.12, ph = rnd() * 6, ev = (EVT[rd.k] || []).map(function (e) { return [e[0] + sh, e[1], e[2], e[3]]; }), acc = 0;
+        for (var n = 1; n <= N; n++) { var u = n / N, s = 1 + 0.22 * Math.sin(u * 9 + ph) + 0.1 * Math.sin(u * 23 + ph * 2); ev.forEach(function (e) { if (u >= e[0] && u < e[0] + e[1]) s = e[2]; }); if (u < 0.06) s *= u / 0.06 + 0.2; acc += s; F.push(acc); }
+        F = F.map(function (f) { return f / acc; });
+        return { F: F, T: times[i], ev: ev };
+      });
+    }
+    function prog(c, t) { var u = Math.max(0, Math.min(1, t / c.T)), f = u * 300, i = Math.floor(f), q = f - i; return i >= 300 ? 1 : c.F[i] + (c.F[i + 1] - c.F[i]) * q; }
+    var camP = new T.Vector3(0, 9, 16), camL = new T.Vector3(0, 0.8, 0);
+    function camTo(px, py, pz, lx, ly, lz, k) { camP.lerp(new T.Vector3(px, py, pz), k); camL.lerp(new T.Vector3(lx, ly, lz), k); S.cam.position.copy(camP); S.cam.lookAt(camL); }
+    S.upd.push(function (dt, t) {
+      if (!built) return;
+      var racing = V.phase === 'race' || V.phase === 'end';
+      if (racing && raceT < 0) { raceT = 0; curves = makeCurves(V.win || 0, V.seed || 7); if (opt.onEvent) opt.onEvent('buzzer'); }
+      if (racing) raceT += dt;
+      var lead = null;
+      riders.forEach(function (rd, i) {
+        var a = rd.a, x = X0, mv = false, wob = 0, lbl = '', back = false;
+        if (racing) {
+          var c = curves[i], u = raceT / c.T, p = prog(c, raceT), p2 = prog(c, raceT + 0.05);
+          x = X0 + p * (X1 - X0 + 1.5); mv = u < 1.08 && Math.abs(p2 - p) > 1e-5; back = p2 < p;
+          c.ev.forEach(function (e) { if (u >= e[0] - 0.02 && u < e[0] + e[1] + 0.06) lbl = e[3]; });
+          if (rd.k === 'lalbi' && u < 1) wob = Math.sin(raceT * 5) * 0.18;
+          if (!lead || x > lead.x) lead = rd;
+        }
+        rd.x = x;
+        var hg = rd.h.g; hg.position.set(x, mv ? Math.abs(Math.sin(t * 14 + i)) * 0.1 : 0, rd.z + wob); hg.rotation.y = back ? -Math.PI / 2 : Math.PI / 2;
+        rd.h.legs.forEach(function (lg, j) { lg.rotation.x = mv ? Math.sin(t * 14 + (j % 2 ? 0 : Math.PI) + (j > 1 ? 1.2 : 0)) * 0.7 : Math.sin(t * 2 + j) * 0.05; });
+        rd.h.tail.rotation.z = Math.sin(t * 6 + i) * 0.3;
+        /* le cavalier sur la selle (Lalbi : la tête sur la selle, les pieds en l'air) */
+        var m = a.m, ud = m.userData;
+        m.position.set(x, hg.position.y + (rd.k === 'lalbi' ? 2.05 : 0.5), rd.z + wob); m.rotation.set(0, hg.rotation.y, rd.k === 'lalbi' ? Math.PI : 0);
+        if (ud.legs && rd.k !== 'lalbi') ud.legs.forEach(function (l, kk) { l.rotation.x = -1.2; l.rotation.z = (kk ? 1 : -1) * 0.5; });
+        var won = V.phase === 'end' && i === V.win;
+        if (won) { ud.arm.rotation.z = -2.7 + Math.sin(t * 9) * 0.2; ud.armL.rotation.z = 2.7 - Math.sin(t * 9) * 0.2; }
+        else if (V.phase === 'intro' && introI === i) { ud.arm.rotation.z = -2.5 + Math.sin(t * 12) * 0.35; }
+        else if (mv) { ud.arm.rotation.x = -0.9 + Math.sin(t * 14) * 0.3; ud.armL.rotation.x = -0.9 + Math.sin(t * 14) * 0.3; }
+        if (a.tag) { a.tag.visible = V.phase !== 'intro' || introI === i; a.tag.position.y = rd.k === 'lalbi' ? -0.4 : 1.42; }
+        rd.lab.visible = !!lbl && V.phase === 'race'; if (lbl) { rd.lab.set(lbl); rd.lab.position.set(x, 1.95 + i * 0.3, rd.z); }
+      });
+      /* sabots */
+      if (V.phase === 'race') { sfxT -= dt; if (sfxT <= 0 && opt.onEvent) { opt.onEvent('taps'); sfxT = 1.6; } }
+      /* caméras */
+      if (V.phase === 'bet' || !V.phase) camTo(X0 + 9, 6.5, 11, X0 + 3, 0.6, 0, Math.min(1, dt * 2));
+      else if (V.phase === 'intro') {
+        var rd0 = riders[Math.max(0, introI)]; if (rd0) camTo(rd0.x + 3.0, 1.6, rd0.z + 0.35, rd0.x, 1.2, rd0.z, Math.min(1, dt * 3));
+      } else if (V.phase === 'race' && lead) { var lx = Math.min(X1 - 1, lead.x); camTo(lx + 1.2, 3.0, 7.2, lx - 0.8, 0.8, -0.3, Math.min(1, dt * 3)); }
+      else if (V.phase === 'end') { var w = riders[V.win || 0]; if (w) camTo(w.x + 3.2, 1.9, w.z + 0.4, w.x, 1.2, w.z, Math.min(1, dt * 2)); }
+    });
+    S.start();
+    return {
+      sync: function (v) {
+        V = v; if (!built && v.riders) build(v.riders);
+        if (v.phase === 'intro' && v.i !== introI) introI = v.i;
+      },
+      dispose: S.dispose
+    };
+  }
+
+  var KINDS = { dingo: dingo, cook: cook, cri: cri, pronos: pronos, quiz: quiz, unpop: unpop, duo: duo, galop: galop };
   function mountMini(canvas, opt) {
     var S = base(canvas, opt), f = KINDS[opt.kind];
     var api = f(S, opt);
-    if (opt.kind !== 'pronos' && opt.kind !== 'duo') {
+    if (opt.kind !== 'pronos' && opt.kind !== 'duo' && opt.kind !== 'galop') {
       var cams = { dingo: [0, 2.6, 7.6, 0, 1.25, -0.6], cook: [0, 3.1, 7.8, -0.4, 0.9, -0.8], cri: [1.2, 2.7, 7.8, 0.2, 1.3, -0.4], quiz: [0, 3.6, 8.4, 0, 1.0, -0.2], unpop: [2.2, 2.9, 7.6, -0.2, 1.3, -0.8] }[opt.kind];
       lookAt(S, cams[0], cams[1], cams[2], cams[3], cams[4], cams[5]);
     }

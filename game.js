@@ -51,7 +51,7 @@
     pfut: ['Le son mystère', ['Ael doit écouter cette vidéo en fond, dans ses écouteurs, jusqu\'au bout.', 'Interdit de dire aux autres ce que c\'est.', 'Scanne le QR code (ou ouvre le lien) et lance-la.'], 'https://www.youtube.com/watch?v=BDCB732B9_M'],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
-  var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Piscine d\'Hortense']];
+  var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Piscine d\'Hortense'], ['galop', 'Galop 1']];
   var QUIZ = [
     ['Ta réaction aux blagues racistes', 'Elles peuvent te faire rire ou sourire.', 'Elles ne te font jamais ni rire ni sourire.'],
     ['Ton groupe de five', 'Que des blancs qui font bien les choses.', 'Il est constitué de plein de gens différents, des ish ish et des renois bien mafé bien thieb.'],
@@ -258,7 +258,7 @@
   }
   function showBoard(cur) { mount3d({ players: G.players.map(function (p) { return bp(p); }), current: cur ? cur.n : null }); }
   /* scène 3D d'un mini-jeu : elle suit G.view à chaque rendu */
-  function mini3d(kind) { var pl = G.players.map(function (p) { return { id: p.id, name: p.n, color: p.c }; }); if (kind === 'schlass') mount3d({ mode: 'schlass', live: true, players: pl, onEvent: schlassSfx }); else mount3d({ mode: 'mini', kind: kind, players: pl, onEvent: kind === 'cri' ? function (n) { sfx(n); } : undefined }); }
+  function mini3d(kind) { var pl = G.players.map(function (p) { return { id: p.id, name: p.n, color: p.c }; }); if (kind === 'schlass') mount3d({ mode: 'schlass', live: true, players: pl, onEvent: schlassSfx }); else mount3d({ mode: 'mini', kind: kind, players: pl, onEvent: kind === 'cri' || kind === 'galop' ? function (n) { sfx(n); } : undefined }); }
   function schlassSfx(n) { if (n === 'pee') sfx('splash'); else if (n === 'laugh') sfx('event'); else if (n === 'angry') sfx('shout'); else if (n === 'run') sfx('whoosh'); else if (n.indexOf('poof') === 0) sfx('whoosh'); else if (n.indexOf('stab') === 0) sfx('boom'); else if (n.indexOf('hit_') === 0) sfx('perte'); else if (n === 'win') sfx('fanfare'); }
   function clear3d() { if (board) { try { board.dispose(); } catch (e) {} board = null; } stageEl.innerHTML = ''; }
 
@@ -472,7 +472,7 @@
     },
     lobby: function () { return lobbyHTML(); }
   };
-  ['dingo', 'schlass', 'quiz', 'unpop', 'cri', 'cook', 'pronos', 'piscine'].forEach(function (k) { VIEWS[k] = function (v) { return MG_VIEWS[k](v); }; });
+  ['dingo', 'schlass', 'quiz', 'unpop', 'cri', 'cook', 'pronos', 'piscine', 'galop'].forEach(function (k) { VIEWS[k] = function (v) { return MG_VIEWS[k](v); }; });
   VIEWS.duo = function (v) { return hud('<span style="color:' + (v.color || '#FFD36B') + '">' + v.title + '</span>', '', v.sub ? hudBottom('<div class="sub sh">' + v.sub + '</div>') : ''); };
 
   /* ---------- salle d'attente ---------- */
@@ -927,6 +927,7 @@
     cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'La recette (7 ingrédients) est sur la TV et en haut de ton téléphone : retrouve-les parmi les 15.', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
+    galop: ['🏇', ['Une course, 4 concurrents, chacun avec sa cote.', 'Mise tes canettes sur UN concurrent depuis ton téléphone.', 'S\'il gagne : ta mise × sa cote. Sinon, ta mise est perdue.']],
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
     raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
     unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
@@ -965,7 +966,7 @@
   function ids() { return G.players.map(function (p) { return p.id; }); }
   function rankBy(score, desc) { return ids().sort(function (a, b) { return desc === false ? score(a) - score(b) : score(b) - score(a); }); }
 
-  var MG = {}, MINI_K = { piscine: 1, dingo: 1, schlass: 1, quiz: 1, unpop: 1, cri: 1, cook: 1, pronos: 1, duo: 1 };
+  var MG = {}, MINI_K = { galop: 1, piscine: 1, dingo: 1, schlass: 1, quiz: 1, unpop: 1, cri: 1, cook: 1, pronos: 1, duo: 1 };
   /* --- La Piscine d'Hortense : arène de barques pilotées en direct --- */
   function boatInput(id, v) {
     if (!board || !board.input) return;
@@ -1112,6 +1113,55 @@
     var rank = rankBy(function (id) { return res[id] || 1e9; }, false);
     return { rank: rank, val: function (id) { return res[id] ? -res[id] : -1e12; }, label: function (id) { return res[id] ? (res[id] / 1000).toFixed(1) + ' s' : 'pas servi'; } };
   };
+  /* --- Galop 1 : 4 Bilal à cheval, une mise par joueur, chaque cheval a la même chance --- */
+  var RIDERS = [
+    { k: 'shark', n: 'Shark Bilal', d: 'Le financier', o: 2.2 },
+    { k: 'dj', n: 'DJ Schneck', d: 'La teinture blonde', o: 2.8 },
+    { k: 'ousmane', n: 'Ousmane Chihuailaf', d: 'La daronne', o: 3.5 },
+    { k: 'gary', n: 'Gary Sanchez', d: 'Le SDF', o: 4.5 },
+    { k: 'lalbi', n: 'Lalbi', d: 'Bilal à l\'envers', o: 6 }
+  ];
+  MG.galop = async function () {
+    var rid = shuffle(RIDERS).slice(0, 4);
+    var bets = {}, V = { k: 'galop', phase: 'bet', riders: rid, bets: bets, voted: [], until: Date.now() + 60000, seed: 1 + rnd(9999) };
+    mini3d('galop'); G.view = V; changed(); music('pmu', false, 0.5);
+    function left() { return V.until - Date.now(); }
+    function seen(id) { if (V.voted.indexOf(id) < 0) V.voted.push(id); changed(); }
+    var opts = rid.map(function (r, i) { return [i, r.n + ' · cote ' + String(r.o).replace('.', ',')]; });
+    await Promise.all(ids().map(async function (id) {
+      var p = P(id);
+      if (p.cans <= 0) { seen(id); return; }
+      while (left() > 800) {
+        var prev = bets[id];
+        var o = +(await askT(id, { t: 'choice', title: prev ? 'Modifier ta mise : quel cavalier ?' : 'Galop 1 : sur qui tu mises ?', sub: 'Une seule mise. Gain = mise × cote, arrondi au-dessus.', opts: opts.concat([[-1, prev ? 'Annuler ma mise' : 'Je ne mise pas']]) }, left(), prev ? prev[0] : -1));
+        if (!(o >= 0)) { delete bets[id]; seen(id); break; }
+        if (left() <= 800) { if (!prev) bets[id] = [o, Math.min(3, p.cans)]; seen(id); break; }
+        var def = prev ? Math.min(prev[1], p.cans) : Math.min(3, p.cans);
+        var st = await askT(id, { t: 'num', title: 'Ta mise sur ' + rid[o].n, sub: 'Tu as ' + p.cans + ' canettes.', min: 1, max: p.cans, step: 1, def: def }, left(), def);
+        bets[id] = [o, Math.max(1, Math.min(p.cans, Math.round(+st || def)))]; seen(id);
+        if (left() <= 800) break;
+        var b = bets[id];
+        var c = await askT(id, { t: 'choice', title: 'Ta mise : ' + b[1] + ' 🥫 sur ' + rid[b[0]].n, sub: 'Tu peux la modifier jusqu\'au départ.', opts: [['ok', '✅ C\'est bon'], ['edit', '✏️ Modifier ma mise']], cols: 2 }, left(), 'ok');
+        if (c !== 'edit') break;
+      }
+    }));
+    Object.keys(bets).forEach(function (id) { var p = P(id), b = bets[id]; b[1] = Math.max(1, Math.min(p.cans, b[1])); p.cans -= b[1]; });
+    /* présentation façon 100 m à la télé : gros plan sur chaque cavalier */
+    V.until = 0; V.phase = 'intro';
+    for (var i = 0; i < rid.length; i++) { V.i = i; changed(); sfx('event'); await sleep(3400); }
+    /* la course : chaque cheval a la même chance de gagner */
+    V.win = rnd(rid.length); V.phase = 'race'; V.i = -1; changed(); sfx('buzzer');
+    await sleep(19500);
+    V.phase = 'end'; changed(); stopMusic(); sfx('fanfare'); await sleep(4200);
+    var w = rid[V.win];
+    var rows = ids().map(function (id) {
+      var b = bets[id]; if (!b) return [id, 'pas misé', ''];
+      if (b[0] === V.win) { var g = Math.ceil(b[1] * w.o); addCans(P(id), g, 'Galop 1'); return [id, b[1] + ' sur ' + rid[b[0]].n, '+' + g + ' 🥫']; }
+      return [id, b[1] + ' sur ' + rid[b[0]].n, 'perdu'];
+    });
+    rows.sort(function (a, b) { return (parseInt(b[2].slice(1)) || 0) - (parseInt(a[2].slice(1)) || 0); });
+    return { rows: rows };
+  };
   /* --- Pablo Pronos --- */
   MG.pronos = async function () {
     var bets = {}, V = { k: 'pronos', phase: 'bet', bets: bets, voted: [], until: Date.now() + 60000 }; mini3d('pronos'); G.view = V; changed();
@@ -1226,6 +1276,15 @@
       var recette = '<div class="card" style="position:absolute;left:1.2em;top:18.6em;max-width:15em;padding:.5em .9em;text-align:left"><div class="bun" style="color:#FFD36B;font-size:1em;margin-bottom:.2em">🍳 La recette</div>' +
         COOK_OK.map(function (x) { return '<div class="sub" style="font-size:.95em;margin:.05em 0">' + x[0] + ' ' + esc(x[1]) + '</div>'; }).join('') + '</div>';
       return hud('Cook chaos' + timer(v), 'Reproduisez le plat', recette + hudBottom('<div class="sub sh">Sur vos téléphones · 7 ingrédients · chaque erreur = +3 s · chassez les cafards, le rat mange vos ingrédients</div>'));
+    },
+    galop: function (v) {
+      var R = v.riders || [];
+      function who(i) { return Object.keys(v.bets || {}).filter(function (id) { return v.bets[id][0] === i && P(id); }).map(function (id) { return av(P(id)); }).join(''); }
+      var cards = '<div class="rowc">' + R.map(function (r, i) { var hl = (v.phase === 'end' && i === v.win) || (v.phase === 'intro' && i === v.i); return '<div class="card" style="padding:.35em .9em;border-color:' + (hl ? '#7BE36B' : '#2A2D48') + '"><b class="bun">' + esc(r.n) + '</b> · ' + String(r.o).replace('.', ',') + '</div>'; }).join('') + '</div>';
+      if (v.phase === 'bet') return hud('Galop 1' + timer(v), 'Faites vos jeux', hudBottom(cards + '<div class="sub sh">Une seule mise par personne · gain = mise × cote</div>' + votedRow(v)));
+      if (v.phase === 'intro') { var r = R[v.i] || {}; return hud('Galop 1 · présentation des concurrents', '', hudBottom('<div class="card" style="text-align:left;display:inline-block;padding:.5em 1.2em;border-color:#FFD36B"><div class="sub">Couloir ' + (v.i + 1) + ' · cote ' + String(r.o || '').replace('.', ',') + '</div><div class="bun" style="font-size:2.2em;color:#FFD36B">' + esc(r.n || '') + '</div><div class="sub">' + esc(r.d || '') + (who(v.i) ? ' · ses parieurs : ' + who(v.i) : ' · personne n\'a misé sur lui') + '</div></div>')); }
+      if (v.phase === 'race') return hud('Galop 1 · la course', '', hudBottom(cards));
+      var wr = R[v.win] || {}; return hud('Galop 1 · 🏁 ' + esc(wr.n || '') + ' gagne !', '', hudBottom(cards));
     },
     pronos: function (v) {
       var odds = '<div class="rowc">' + ODDS.map(function (o, i) { var lead = v.phase !== 'bet' && ((i === 0 && v.sp > v.so) || (i === 1 && v.sp === v.so) || (i === 2 && v.so > v.sp)); return '<div class="card" style="padding:.4em 1em;border-color:' + (lead ? '#7BE36B' : '#2A2D48') + '"><b class="bun">' + o[0] + '</b> · ' + String(o[1]).replace('.', ',') + '</div>'; }).join('') + '</div>';
