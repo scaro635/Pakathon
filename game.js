@@ -338,14 +338,14 @@
     var t = el('<div class="toast ' + (cls || '') + '">' + txt + '</div>'); toastEl.appendChild(t);
     setTimeout(function () { t.remove(); }, 4200);
   }
-  function addCans(p, d, why, pay) {
+  function addCans(p, d, why, pay, quiet) {
     if (!d) return;
     if (d < 0) d = -Math.min(p.cans, -d);
     p.cans += d; changed();
     // un achat (boisson, pack) : pas de bruit de perte, pas de gorgée à boire
     if (pay && d < 0) { toast(av(p) + ' <b>' + esc(p.n) + ' ' + d + ' 🥫</b>' + (why ? ' · ' + esc(why) : ''), 'plus'); return; }
     if (d > 0) { sfx('plus'); toast(av(p) + ' <b>' + esc(p.n) + ' +' + d + ' 🥫</b>' + (why ? ' · ' + esc(why) : '') + '<br><span class="muted">→ distribue ' + d + ' gorgée' + (d > 1 ? 's' : '') + '</span>', 'plus'); }
-    else if (d < 0) { sfx('perte'); toast(av(p) + ' <b>' + esc(p.n) + ' ' + d + ' 🥫</b>' + (why ? ' · ' + esc(why) : '') + '<br><span class="muted">→ boit ' + (-d) + ' gorgée' + (d < -1 ? 's' : '') + '</span>', 'moins'); }
+    else if (d < 0) { if (!quiet) sfx('perte'); toast(av(p) + ' <b>' + esc(p.n) + ' ' + d + ' 🥫</b>' + (why ? ' · ' + esc(why) : '') + '<br><span class="muted">→ boit ' + (-d) + ' gorgée' + (d < -1 ? 's' : '') + '</span>', 'moins'); }
   }
   function steal(from, to, n, why) { n = Math.min(n, from.cans); if (n <= 0) return 0; addCans(from, -n, why); addCans(to, n, why); return n; }
 
@@ -793,7 +793,7 @@
     G.view = { k: 'card', icon: '⏪', title: names(ps) + (pl ? ' reculent' : ' recule') + ' de ' + n + ' cases', color: '#FF4D5E', dim: true,
       sub: esc(why) + (cans ? '<br><b>' + (pl ? 'Chacun ' : '') + '−' + cans + ' 🥫</b>' : '') + '<br>' + ps.map(function (q) { return esc(q.n) + ' → case ' + q.pos; }).join(' · ') };
     changed(); clip('recul', 1.1); // le son du recul (1 s)
-    if (cans) ps.forEach(function (q) { addCans(q, -cans, why); });
+    if (cans) ps.forEach(function (q) { addCans(q, -cans, why, false, true); }); // pas de son négatif par-dessus le son du recul
     await sleep(3200);
   }
   async function gainFx(p, n, why, from) {
