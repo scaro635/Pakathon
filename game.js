@@ -604,8 +604,8 @@
       else { dice = [c]; note = 'pas vu pas pris'; }
     } else dice = [d6()];
     G.view = { k: 'dice', who: p.id, vals: dice, note: note }; changed(); sfx('dice');
-    if (dice.indexOf(4) >= 0) quatre();
-    await sleep(1900);
+    // un 4 : le dé reste affiché pendant les 14 s du son, puis le jeu reprend
+    if (dice.indexOf(4) >= 0) { quatre(); await sleep(14000); } else await sleep(1900);
     await move(p, dice.reduce(function (a, b) { return a + b; }, 0));
     G.view = { k: 'board', who: p.id }; showBoard(p); tourMusic(); changed();
     await sleep(1400);
