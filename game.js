@@ -955,7 +955,10 @@
         G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Julien', sub: 'Entre 0 et 60. Tu sauras après à quoi il sert.', dim: true }; changed();
         var nj = await askT(p.id, { t: 'num', title: 'Choisis un chiffre', sub: 'Entre 0 et 60. Tu sauras après à quoi il sert.', min: 0, max: 60, step: 5, def: 30 }, 60000, 30);
         nj = Math.max(0, Math.min(60, Math.round(+nj) || 0));
-        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Le dégustateur 🧦', lines: ['Il a choisi ' + nj + ' : il doit renifler les chaussettes de quelqu\'un pendant ' + nj + ' seconde' + (nj > 1 ? 's' : '') + '.', 'Le groupe choisit les chaussettes.', 'Sans grimacer : à la moindre grimace, c\'est raté.'] }; changed();
+        var rk = players().slice().sort(function (x, y) { return (x.packs - y.packs) || (x.cans - y.cans); });
+        var vic = rk[0] && rk[0].id === p.id ? rk[1] : rk[0];
+        var vn = vic ? vic.n : 'quelqu\'un';
+        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Le dégustateur 🧦', lines: ['Il a choisi ' + nj + ' : il doit renifler les chaussettes de ' + vn + ' pendant ' + nj + ' seconde' + (nj > 1 ? 's' : '') + '.', 'Le dernier au classement (packs puis canettes). Si c\'est Julien, l\'avant-dernier.', 'Sans grimacer : à la moindre grimace, c\'est raté.'] }; changed();
         await validate(p, 'Julien a tenu ses ' + nj + ' s sans grimacer ?', true); break;
       }
       case 'pona': {
@@ -963,7 +966,7 @@
         G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Yohan', sub: 'Entre 0 et 20. Tu sauras après à quoi il sert.', dim: true }; changed();
         var np = await askT(p.id, { t: 'num', title: 'Choisis un chiffre', sub: 'Entre 0 et 20. Tu sauras après à quoi il sert.', min: 0, max: 20, step: 1, def: 15 }, 60000, 15);
         np = Math.max(0, Math.min(20, Math.round(+np) || 0));
-        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Pona Nini', lines: ['Il a choisi ' + np + ' : il doit écouter Pona Nini (Tiakola) ' + (20 - np) + ' fois en entier, dans son casque.', 'Sans l\'enlever et sans zapper, même pendant la partie.', 'Le groupe valide une fois qu\'il a fini.']] }; changed();
+        G.view = { k: 'defi', who: p.id, culsec: true, title: 'Pona Nini', lines: ['Il a choisi ' + np + ' : il doit écouter Pona Nini (Tiakola) ' + (20 - np) + ' fois en entier, dans son casque.', 'Sans l\'enlever et sans zapper, même pendant la partie.', 'Le groupe valide une fois qu\'il a fini.'] }; changed();
         await validate(p, 'Yohan a écouté Pona Nini ' + (20 - np) + ' fois en entier ?', true); break;
       }
       case 'top100': {
