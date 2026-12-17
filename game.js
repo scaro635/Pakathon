@@ -700,8 +700,8 @@
       var h = duoScene('oj', A, B, '🐇 Un lapin !', 'Un lapin passe à côté d\'Oscar et Julien. Ils le poursuivent : 6 cases en arrière pour les deux.', '#7BE36B');
       await h.end; await backFx([A, B], 6, 'Le lapin les a emmenés loin'); } },
     { a: 'Julien', b: 'Lancelot', run: async function (A, B) {
-      var h = duoScene('jl', A, B, '👴 Le combat des darons', 'Philippe (le daron de Julien) et Marc (le daron de Lancelot) débarquent et se battent. Le fils du gagnant prend 1 canette à l\'autre.', '#4DA3FF');
-      await h.ready; var r = await chifoumi(A, B, 'Shi fu mi des darons', h, ['Philippe', 'Marc']);
+      var h = duoScene('jl', A, B, '🥊 Le combat des darons', '', '#4DA3FF');
+      await h.ready; var r = await chifoumi(A, B, 'Shi fu mi : quel daron gagne le combat ?', h, ['Philippe', 'Marc']);
       G.view.sub = (r[0] === A ? 'Philippe' : 'Marc') + ' gagne le combat : ' + esc(r[0].n) + ' prend 1 canette à ' + esc(r[1].n) + '.'; changed();
       await h.end; steal(r[1], r[0], 1, 'combat des darons'); } }
   ];

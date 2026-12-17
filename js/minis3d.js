@@ -938,27 +938,58 @@
 
     /* ---------- Julien + Lancelot : les darons se battent ---------- */
     if (kind === 'jl') {
-      street(); tile(0, 0.2, 0x4DA3FF, ''); people();
-      var phil = npc('__phil', 'Philippe', '#8FB8E8', { hair: '#B8B8C0', hs: 'short', beard: 'stubble', must: true, shirt: '#8FB8E8', pants: '#3A3F5C', skin: '#E8B894' }, { tagTxt: 'Philippe' });
-      var marc = npc('__marc', 'Marc', '#E8D08F', { hair: '#C8C8CC', hs: 'buzz', beard: 'full', shirt: '#E8D08F', pants: '#4A3A2A', skin: '#E2AE88' }, { tagTxt: 'Marc' });
-      var cloud = [], fight = false;
-      for (var cc = 0; cc < 12; cc++) { var cm = new T.Mesh(new T.SphereGeometry(0.4, 10, 8), S.basic(0xE8E2D6, 0.92)); cm.visible = false; scene.add(cm); cloud.push(cm); }
-      S.upd.push(function (dt, t) { cloud.forEach(function (c, i) { c.visible = fight; if (fight) { var a = i / cloud.length * 6.28 + t * 3; c.position.set(Math.cos(a) * 0.55 + Math.sin(t * 13 + i) * 0.15, 0.7 + Math.sin(i * 1.7 + t * 9) * 0.4, Math.sin(a) * 0.35 + 0.3); c.scale.setScalar(0.9 + Math.sin(t * 15 + i) * 0.25); } }); });
-      at(0, function () { clearAll(); fight = false; [A, B, phil, marc].forEach(stand); phil.m.visible = marc.m.visible = true; A.put(-3.0, 1.4, 0.4); B.put(3.0, 1.4, -0.4); phil.put(-7.5, -0.3, Math.PI / 2); marc.put(7.5, -0.3, -Math.PI / 2); phil.speed = marc.speed = 3.4; });
-      at(0.6, function () { phil.go(-0.85, 0, Math.PI / 2 - 0.4); marc.go(0.85, 0, -Math.PI / 2 + 0.4); ev('whoosh'); say(A, 'Papa ?!', 1.3); say(B, 'Papa ?!', 1.3); });
-      at(2.6, function () { say(phil, 'Mon fils est plus fort que le tien.', 2.0); xpose(phil, 'shout'); ev('shout'); });
-      at(4.4, function () { stand(phil); say(marc, 'On règle ça au shi fu mi.', 2.0); xpose(marc, 'shout'); });
-      at(6.2, function () { stand(marc); phil.pose = marc.pose = 'think'; A.pose = B.pose = 'phone'; ev('ready'); S.waiting = true; if (opt.demo) setTimeout(function () { S.demoPick(); }, 1200); });
+      /* le ring : chaque daron dans son coin, coaché par son fils */
+      ground(0x1A1A24, 0x0A0A12); S.lights({ hemi: 0.85, sunI: 0.75, sx: 0, sy: 12, sz: 6 });
+      var spot = new T.SpotLight(0xFFF3D0, 1.2, 20, 0.6, 0.5); spot.position.set(0, 9, 2); spot.target.position.set(0, 0, 0); scene.add(spot); scene.add(spot.target);
+      add(new T.BoxGeometry(5.2, 0.5, 4.2), toon(0x2A3A6B), 0, 0.25, 0);
+      S.plane(5.0, 4.0, toon(0xE8E2D0), 0, 0.51, 0, -Math.PI / 2).receiveShadow = true;
+      var cornerC = [[-2.5, -2.0, 0xD8213B], [2.5, -2.0, 0x3A6FD8], [-2.5, 2.0, 0xD8213B], [2.5, 2.0, 0x3A6FD8]];
+      cornerC.forEach(function (c) { add(new T.CylinderGeometry(0.07, 0.07, 1.4, 8), toon(c[2]), c[0], 1.2, c[1]); });
+      [0.8, 1.1, 1.4].forEach(function (y, k) { var rc = toon([0xD8213B, 0xF2EFE6, 0x3A6FD8][k]);
+        [-2.0, 2.0].forEach(function (z) { add(new T.BoxGeometry(5.0, 0.04, 0.04), rc, 0, y, z).castShadow = false; });
+        [-2.5, 2.5].forEach(function (x) { add(new T.BoxGeometry(0.04, 0.04, 4.0), rc, x, y, 0).castShadow = false; }); });
+      /* public dans le noir */
+      var crowdT = S.ctex(256, 64, function (g, w, h) { g.fillStyle = '#0E0E18'; g.fillRect(0, 0, w, h); for (var i = 0; i < 200; i++) { g.fillStyle = ['#3A3F5C', '#5A4A3A', '#2A2D48', '#6B5A4A'][i % 4]; g.beginPath(); g.arc((i * 37) % w, (i * 13) % h, 4, 0, 6.3); g.fill(); } });
+      crowdT.wrapS = T.RepeatWrapping; crowdT.repeat.set(4, 1);
+      for (var kr = 0; kr < 4; kr++) add(new T.BoxGeometry(18, 0.6, 1.2), new T.MeshToonMaterial({ map: crowdT, gradientMap: S.grad }), 0, 0.3 + kr * 0.6, -(4.6 + kr * 1.1)).castShadow = false;
+      var tit = S.label('🥊 LE COMBAT DES DARONS', { col: '#FFD36B', h: 0.5 }); tit.position.set(0, 3.4, -3.2);
+      people();
+      var phil = npc('__phil', 'Philippe', '#D8213B', { hair: '#B8B8C0', hs: 'short', beard: 'stubble', must: true, shirt: '#E8B894', pants: '#D8213B', skin: '#E8B894' }, { tagTxt: 'Philippe' });
+      var marc = npc('__marc', 'Marc', '#3A6FD8', { hair: '#C8C8CC', hs: 'buzz', beard: 'full', shirt: '#E2AE88', pants: '#3A6FD8', skin: '#E2AE88' }, { tagTxt: 'Marc' });
+      /* gants de boxe */
+      [[phil, 0xD8213B], [marc, 0x3A6FD8]].forEach(function (q) { var ud = q[0].m.userData; [ud.arm, ud.armL].forEach(function (ar) { add(new T.SphereGeometry(0.1, 10, 8), toon(q[1]), 0, -0.34, 0.02, ar); }); });
+      var bounce = false, kiss = false, hearts = [];
+      S.upd.push(function (dt, t) {
+        [phil, marc].forEach(function (d, i) {
+          if (!d.m.visible) return; d.ride = 0.5;
+          if (bounce && !d.xp) { d.m.position.y = 0.5 + Math.abs(Math.sin(t * 6 + i)) * 0.06; var ud = d.m.userData; ud.arm.rotation.x = -1.3; ud.armL.rotation.x = -1.3; ud.arm.rotation.z = 0.35; ud.armL.rotation.z = -0.35; }
+        });
+        if (kiss) { [A, B].forEach(function (s2, i) { var ud = s2.m.userData; ud.head.rotation.z = (i ? -1 : 1) * 0.25; ud.arm.rotation.x = -1.2; ud.armL.rotation.x = -1.2; ud.arm.rotation.z = 0.5; ud.armL.rotation.z = -0.5; s2.m.rotation.z = (i ? -1 : 1) * Math.sin(t * 4) * 0.04; }); }
+      });
+      at(0, function () { clearAll(); bounce = kiss = false; [A, B, phil, marc].forEach(stand); phil.m.visible = marc.m.visible = true; phil.ride = marc.ride = 0.5;
+        phil.put(-1.7, 0.2, Math.PI / 2); marc.put(1.7, 0.2, -Math.PI / 2); A.put(-3.0, 0.9, Math.PI / 2 + 0.5); B.put(3.0, 0.9, -Math.PI / 2 - 0.5); A.m.rotation.z = B.m.rotation.z = 0; });
+      at(0.6, function () { big('🔔 DING DING', '#FFD36B', 2.6, 1.4); ev('chime'); bounce = true; });
+      at(1.8, function () { say(A, 'Garde ta droite papa !', 1.6); xpose(A, 'shout'); });
+      at(3.2, function () { stand(A); say(B, 'Vas-y papa, défonce-le !', 1.6); xpose(B, 'shout'); });
+      at(4.8, function () { stand(B); say(phil, 'Je vais te tordre comme une fajitas 🌯', 2.4); ev('shout'); });
+      at(7.3, function () { say(marc, 'Je vais te boire comme mon IPA 🍺', 2.4); ev('shout'); });
+      at(9.8, function () { A.pose = B.pose = 'phone'; ev('ready'); S.waiting = true; if (opt.demo) setTimeout(function () { S.demoPick(); }, 1200); });
       S.after = function (w) {
-        var W = w ? marc : phil, Lo = w ? phil : marc, sW = w ? B : A, sL = w ? A : B; S.waiting = false;
+        var W = w ? marc : phil, Lo = w ? phil : marc; S.waiting = false;
         setTimeout(function () {
-          if (!S.alive) return; stand(phil); stand(marc); say(Lo, 'Triche !! Viens là !', 1.4); ev('shout');
-          setTimeout(function () { if (!S.alive) return; phil.go(-0.15, 0.1, Math.PI / 2); marc.go(0.15, 0.1, -Math.PI / 2); xpose(phil, 'punch'); xpose(marc, 'punch'); }, 1100);
-          setTimeout(function () { if (!S.alive) return; fight = true; ev('boom'); bubbles.forEach(function (q) { if (q.isBig || q.isSay || q.isHand) q.life = 0; }); ['POW !', 'BIM !', 'BAM !', 'PAF !'].forEach(function (wd, i) { setTimeout(function () { if (!S.alive) return; var l = big(wd, ['#FFD36B', '#FF4D5E', '#3EE6E0', '#F2EFE6'][i], 1.3 + (i % 2) * 0.6, 0.7, (i % 2 ? 1.3 : -1.3), true); l.position.z = 0.9; ev('boom'); }, 350 + i * 520); }); }, 1700);
-          setTimeout(function () { if (!S.alive) return; fight = false; stand(W); stand(Lo); W.put(w ? 0.5 : -0.5, 0.1, 0); W.pose = 'cheer'; Lo.put(w ? -1.2 : 1.2, 0.3, w ? Math.PI / 2 : -Math.PI / 2); xpose(Lo, 'ko'); stars(Lo, 4); ev('fanfare'); big(W.p.name.toUpperCase() + ' GAGNE !', '#7BE36B', 2.9, 3); }, 4100);
-          setTimeout(function () { if (!S.alive) return; stand(sL); stand(sW); sW.pose = 'cheer'; sL.pose = 'sad'; can(sL, sW, 0); say(sW, '+1 🥫', 1.6); }, 5800);
-          setTimeout(function () { ev('end'); if (opt.demo) S.replay(); }, 9000);
-        }, 1600);
+          if (!S.alive) return; bounce = false; stand(phil); stand(marc); stand(A); stand(B); phil.ride = marc.ride = 0.5;
+          phil.go(-0.42, 0.2, Math.PI / 2); marc.go(0.42, 0.2, -Math.PI / 2); xpose(phil, 'punch'); xpose(marc, 'punch');
+          ['POW !', 'BIM !', 'BAM !', 'PAF !'].forEach(function (wd, i) { setTimeout(function () { if (!S.alive) return; var l = S.label(wd, { col: '#FF4D5E', h: 0.5 }); l.position.set((Math.random() - 0.5) * 1.2, 1.9 + Math.random() * 0.5, 0.6); l.life = 0.7; l.pop = 0; bubbles.push(l); ev('boom'); }, 500 + i * 450); });
+        }, 1400);
+        setTimeout(function () {
+          if (!S.alive) return; stand(W); stand(Lo); W.ride = Lo.ride = 0.5; W.put(w ? 0.3 : -0.3, 0.2, 0); Lo.put(w ? -1.4 : 1.4, 0.4, w ? Math.PI / 2 : -Math.PI / 2); xpose(Lo, 'ko'); stars(Lo, 5); W.pose = 'cheer';
+          /* dans le fond, les deux fils… */ stand(A); stand(B); A.put(0.75, -2.75, Math.PI / 2); B.put(1.15, -2.75, -Math.PI / 2);
+          big('K.O. !', '#FF4D5E', 2.7, 2.2); ev('fanfare');
+          kiss = true; A.face = Math.PI / 2; B.face = -Math.PI / 2;
+        }, 3600);
+        setTimeout(function () { if (!S.alive) return; ['❤️', '💋', '❤️'].forEach(function (hz, i) { setTimeout(function () { if (!S.alive) return; var l = S.label(hz, { h: 0.4, stroke: false }); l.position.set(0.95 + (i - 1) * 0.3, 1.7 + i * 0.15, -2.75); l.life = 1.6; l.pop = 0; bubbles.push(l); ev('chime'); }, i * 450); }); }, 4300);
+        setTimeout(function () { if (!S.alive) return; var sW = w ? B : A, sL = w ? A : B; can(sL, sW, 0); }, 6400);
+        setTimeout(function () { ev('end'); if (opt.demo) S.replay(); }, 9200);
       };
     }
 
@@ -1149,7 +1180,7 @@
     S.demoPick = function () { if (!S.alive) return; demoN++; var r = demoN % 3 === 1 ? { a: 'p', b: 'p' } : { a: 'pfc'[demoN % 3], b: 'pfc'[(demoN + 2) % 3] }; r.r = 'demo' + demoN; reveal(r); };
     S.replay = function () { setTimeout(function () { if (!S.alive) return; reset(); }, 400); };
     S.upd.push(function (dt) { fire(dt); });
-    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 2.1, 6.2, 0, 1.0, 0.2] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
+    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 3.0, 6.4, 0, 0.8, -0.8] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
     S.start();
     return {
       sync: function (v) {
