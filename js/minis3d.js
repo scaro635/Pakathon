@@ -1244,7 +1244,7 @@
       at(2.6, function () { line('« Petite route tranquille 🎶 »', 2.2); });
       at(4.4, function () { beast.visible = true; BZ = -29.4; BX = 0.2; });
       at(6.0, function () { line('« C\'EST QUOI ÇA ?! 😱 »', 1.6, '#FF8C96'); });
-      at(7.6, function () { hit = true; V = 0; shake = 1.4; crack.visible = true; flyT = 0; ev('boom'); ev('hit');
+      at(7.6, function () { hit = true; V = 0; shake = 1.4; crack.visible = true; flyT = 0; ev('hit');
         flat('BAM !', '#FF4D5E', 0.6, 0, 1.7, -3.4, 1.2); });
       at(9.6, function () { flyT = -1; beast.position.set(0, 0, 0); beast.rotation.set(0, 0, Math.PI / 2); BZ = -6; BX = 0.6; head.rotation.y = 0.6;
         flat('🐗🐍 LE SERPENT SANGLIER', '#FFD36B', 0.32, 0.5, 1.2, -5.5, 2.6); });
