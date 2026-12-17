@@ -846,7 +846,7 @@
       add(new T.BoxGeometry(8, 4.2, 0.4), toon(0x6A2A2A), 2.6, 2.1, -3.4);
       var awn = S.ctex(256, 64, function (g, w, h) { for (var i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#F2EFE6' : '#C0283A'; g.fillRect(i * 16, 0, 16, h); } });
       var aw = S.plane(8, 1.4, new T.MeshToonMaterial({ map: awn, gradientMap: S.grad, side: T.DoubleSide }), 2.6, 3.0, -2.75); aw.rotation.x = -0.7;
-      var cafe = S.label('CAFÉ DES POTES', { col: '#FFD36B', h: 0.45 }); cafe.position.set(2.6, 3.75, -3.1);
+      var cafe = S.label('KOSY MONTMARTRE', { col: '#FFD36B', h: 0.45 }); cafe.position.set(2.6, 3.75, -3.1);
       S.plane(1.5, 2.2, toon(0xFFE7A0, 0xFFC860, 0.5), 0.6, 1.1, -3.18); S.plane(2.4, 1.4, toon(0xFFE7A0, 0xFFC860, 0.5), 3.8, 1.6, -3.18);
       [[5.3, -1.6], [5.6, 0.4]].forEach(function (p) { add(new T.CylinderGeometry(0.45, 0.45, 0.05, 16), toon(0xD8DCE6), p[0], 0.75, p[1]); add(new T.CylinderGeometry(0.05, 0.05, 0.75, 8), toon(0x2A2D48), p[0], 0.37, p[1]); add(new T.CylinderGeometry(0.06, 0.05, 0.1, 10), toon(0xF2EFE6), p[0] + 0.1, 0.83, p[1]); });
       /* babyfoot */
