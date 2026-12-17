@@ -811,7 +811,7 @@
       people();
       /* le taulard : tenue rayée noir et blanc */
       var tl0 = { shirt: '#F2EFE6', pants: '#F2EFE6', hair: '#2A2420', hs: 'buzz', skin: '#D8A888', mouth: 'grin', beard: true };
-      var tau = npc('__taulard', 'N° 4721', '#F2EFE6', tl0, { tag: true });
+      var tau = npc('__taulard', '', '#F2EFE6', tl0, { tag: false });
       var stripe = toon(0x111116);
       [0.47, 0.55, 0.63].forEach(function (y) { var st = new T.Mesh(new T.CylinderGeometry(0.153, 0.157, 0.035, 18), stripe); st.position.y = y; st.scale.z = 0.79; tau.m.add(st); });
       tau.m.userData.legs.forEach(function (lg) { [-0.09, -0.2, -0.31].forEach(function (y) { var st = new T.Mesh(new T.CylinderGeometry(0.064, 0.064, 0.03, 10), stripe); st.position.y = y; lg.add(st); }); });
@@ -837,12 +837,12 @@
         }
       });
       at(0, function () { clearAll(); stand(A); stand(B); stand(tau); drunk = true; down = false; kick = fly = -1; A.m.rotation.z = B.m.rotation.z = 0;
-        B.put(-1.7, 0.5, 0.3); A.put(0.5, 0.7, -0.2); tau.put(2.8, 0.1, -Math.PI / 2); tau.face = -Math.PI / 2; A.face = -0.2; });
+        B.put(-4.4, 0.5, Math.PI / 2); B.speed = 0.9; B.go(-1.7, 0.5, Math.PI / 2); A.put(0.5, 0.7, -0.2); tau.put(2.8, 0.1, -Math.PI / 2); tau.face = -Math.PI / 2; A.face = -0.2; });
       at(0.8, function () { say(B, 'hic… 🍾 JUAN-LES-PINS LA NUIIIT', 2.0); ev('chime'); });
-      at(3.0, function () { B.face = Math.PI / 2; xpose(B, 'shout'); say(B, 'EH TOI LE BAGNARD 🖕 VIENS LÀ !', 2.2, '#C0306A'); ev('shout'); });
-      at(5.3, function () { stand(B); say(tau, 'QUI M\'A PARLÉ ?? 😡', 1.8); ev('stamp'); });
-      at(6.6, function () { tau.speed = 2.6; tau.go(1.45, 0.65, -Math.PI / 2); });
-      at(7.6, function () { A.face = Math.PI / 2; xpose(A, 'beg'); say(A, 'Quoi ?? C\'est pas moi 😳', 1.6); });
+      at(3.4, function () { B.face = Math.PI / 2; xpose(B, 'shout'); say(B, 'TOI, NIQUE BIEN TA MÈRE 🖕', 2.2, '#C0306A'); ev('shout'); });
+      at(5.6, function () { stand(B); tau.speed = 2.6; tau.go(1.45, 0.65, -Math.PI / 2); });
+      at(6.6, function () { xpose(tau, 'hand'); say(tau, 'C\'EST TOI QUI M\'AS PARLÉ ?? 😡', 1.8); ev('stamp'); A.face = Math.PI / 2; });
+      at(8.2, function () { stand(tau); xpose(A, 'beg'); say(A, 'Hein ?', 1.0); });
       at(9.2, function () { stand(A); kick = 0; ev('whoosh'); });
       at(9.6, function () { var l = S.label('BAM 💥', { col: '#FF4D5E', h: 0.6, depthTest: false }); l.position.set(A.m.position.x, 1.5, A.m.position.z + 0.3); l.life = 1.0; l.pop = 0; bubbles.push(l); ev('boom');
         flyFrom.copy(A.m.position); flyTo.set(B.m.position.x + 0.35, 0, B.m.position.z); fly = 0; A.tgt = null; });
