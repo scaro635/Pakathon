@@ -689,8 +689,8 @@
       var h = duoScene('yb', A, B, '⚽ Pas de passe', 'Yohan fait des jongles, Bilal lui demande la balle… Yohan ne la passera jamais. Bloqués pendant un tour.', '#FF9F43');
       await h.end; block([A, B], 'les jongles de Yohan'); } },
     { a: 'Bilal', b: 'Ael', run: async function (A, B) {
-      var h = duoScene('ba', A, B, '📱 Le prank de Lucie Chapouillé', 'Ael se transforme en Lucie Chapouillé pour prank Bilal. Perte d\'aura partagée : −3 canettes chacun.', '#B98CFF');
-      await h.end; addCans(A, -3, 'aura perdue'); addCans(B, -3, 'aura perdue'); } },
+      var h = duoScene('ba', A, B, '🌴 Juan-les-Pins', '', '#B98CFF');
+      await h.end; addCans(A, -3, 'le taulard de Juan-les-Pins'); addCans(B, -3, 'le taulard de Juan-les-Pins'); } },
     { a: 'Ael', b: 'Oscar', run: async function (A, B) {
       needMusic('canard');
       var h = duoScene('ao', A, B, '🦆 Le 2v2', 'Emma (la meuf d\'Ael) et Elisa (la meuf d\'Oscar) les appellent au café : ils se transforment en canards pour y aller. 2v2, bloqués pendant un tour.', '#FF3E8A');

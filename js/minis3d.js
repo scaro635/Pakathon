@@ -795,47 +795,61 @@
     }
 
     /* ---------- Bilal + Ael : Ael se transforme en Lucie Chapouillé ---------- */
+    /* ---------- Bilal + Ael : Juan-les-Pins, le taulard bourré ---------- */
     if (kind === 'ba') {
-      street(); tile(0, 0, 0xB98CFF, ''); people();
-      var at0 = K.MII_TRAITS[B0.name] || {}, lt = {}; for (var k0 in at0) lt[k0] = at0[k0];
-      lt.female = true; lt.hair = '#F3D36B'; lt.hs = 'long'; lt.lips = '#E0457B'; lt.shirt = '#FF6FB1'; lt.mouth = 'smile';
-      var lucie = npc('__lucie', 'Lucie ?', '#FF6FB1', lt); lucie.m.visible = false;
-      var hearts = null;
-      /* le cheval de Bilal (galop 3) */
-      var horse = new T.Group(); scene.add(horse); horse.visible = false; var hsc = new T.Group(); hsc.scale.setScalar(0.62); horse.add(hsc);
-      var hb = toon(0x8A5A34), hd = toon(0x3A2418), hl = [];
-      add(new T.BoxGeometry(0.62, 0.55, 1.35), hb, 0, 0.95, 0, hsc);
-      var neck = add(new T.BoxGeometry(0.34, 0.75, 0.38), hb, 0, 1.38, 0.62, hsc); neck.rotation.x = 0.55;
-      var hh = add(new T.BoxGeometry(0.3, 0.32, 0.62), hb, 0, 1.72, 0.98, hsc); hh.rotation.x = 0.25;
-      add(new T.BoxGeometry(0.08, 0.2, 0.5), hd, 0, 1.6, 0.5, hsc).rotation.x = 0.55;
-      [-0.1, 0.1].forEach(function (x) { add(new T.ConeGeometry(0.06, 0.18, 6), hb, x, 1.96, 0.85, hsc); add(new T.SphereGeometry(0.04, 6, 6), toon(0x111111), x * 1.6, 1.8, 1.1, hsc); });
-      var tail = add(new T.CylinderGeometry(0.06, 0.12, 0.7, 6), hd, 0, 0.95, -0.8, hsc); tail.rotation.x = -0.6;
-      add(new T.BoxGeometry(0.66, 0.08, 0.6), toon(0xC0283A), 0, 1.26, -0.05, hsc);
-      [[-0.2, 0.5], [0.2, 0.5], [-0.2, -0.5], [0.2, -0.5]].forEach(function (q, i) { var lg = new T.Group(); lg.position.set(q[0], 0.72, q[1]); hsc.add(lg); add(new T.BoxGeometry(0.14, 0.72, 0.14), hb, 0, -0.36, 0, lg); add(new T.BoxGeometry(0.16, 0.1, 0.17), hd, 0, -0.7, 0, lg); hl.push(lg); });
-      var riding = false;
+      ground(0xD9C08A, 0x0E1430); S.lights({ hemi: 0.7, sunI: 0.45 });
+      /* la mer, la lune et son reflet */
+      S.plane(60, 14, toon(0x173A6B, 0x0A1A3A, 0.4), 0, 0.02, -11, -Math.PI / 2);
+      var moon = add(new T.SphereGeometry(0.7, 16, 12), toon(0xFFF3C4, 0xFFE7A0, 0.9), 5, 5.2, -16);
+      S.plane(0.8, 7, S.basic(0xFFE7A0, 0.25), 5, 0.04, -9, -Math.PI / 2);
+      /* la promenade du bord de mer */
+      S.plane(30, 3.2, toon(0x8C8FA3), 0, 0.03, 0.4, -Math.PI / 2).receiveShadow = true;
+      add(new T.BoxGeometry(30, 0.35, 0.25), toon(0xE8E2D0), 0, 0.18, -1.3);
+      lamp(-4.5, -1.0); lamp(4.5, -1.0);
+      [[-3.2, -2.2], [2.6, -2.4], [6.5, -2.0]].forEach(function (q) { add(new T.CylinderGeometry(0.1, 0.14, 2.6, 8), toon(0x8A6A44), q[0], 1.3, q[1]); for (var f = 0; f < 6; f++) { var lf = add(new T.BoxGeometry(1.1, 0.04, 0.26), toon(0x3E9B4A), q[0], 2.6, q[1]); lf.rotation.y = f / 6 * Math.PI * 2; lf.rotation.z = 0.35; } });
+      var sign = S.label('📍 JUAN-LES-PINS', { col: '#FFD36B', h: 0.48 }); sign.position.set(0, 2.75, -1.6);
+      people();
+      /* le taulard : tenue rayée noir et blanc */
+      var tl0 = { shirt: '#F2EFE6', pants: '#F2EFE6', hair: '#2A2420', hs: 'buzz', skin: '#D8A888', mouth: 'grin', beard: true };
+      var tau = npc('__taulard', 'N° 4721', '#F2EFE6', tl0, { tag: true });
+      var stripe = toon(0x111116);
+      [0.47, 0.55, 0.63].forEach(function (y) { var st = new T.Mesh(new T.CylinderGeometry(0.153, 0.157, 0.035, 18), stripe); st.position.y = y; st.scale.z = 0.79; tau.m.add(st); });
+      tau.m.userData.legs.forEach(function (lg) { [-0.09, -0.2, -0.31].forEach(function (y) { var st = new T.Mesh(new T.CylinderGeometry(0.064, 0.064, 0.03, 10), stripe); st.position.y = y; lg.add(st); }); });
+      var bottle = add(new T.CylinderGeometry(0.04, 0.05, 0.22, 8), toon(0x2E7D3A), 0, 0, 0); bottle.visible = false;
+      var drunk = true, kick = -1, fly = -1, flyFrom = new T.Vector3(), flyTo = new T.Vector3(), down = false;
       S.upd.push(function (dt, t) {
-        horse.visible = riding; A.ride = riding ? 0.5 : 0;
-        if (!riding) return;
-        horse.position.set(A.m.position.x, 0, A.m.position.z); horse.rotation.y = A.m.rotation.y;
-        var mv = A.tgt && A.m.position.distanceTo(A.tgt) > 0.05;
-        hl.forEach(function (lg, i) { lg.rotation.x = mv ? Math.sin(t * 14 + (i % 2 ? 0 : Math.PI) + (i > 1 ? 1.2 : 0)) * 0.7 : 0; });
-        horse.position.y = mv ? Math.abs(Math.sin(t * 14)) * 0.08 : 0; A.ride = 0.5 + horse.position.y; A.m.position.y = A.ride;
-        tail.rotation.z = Math.sin(t * 6) * 0.3;
-        var ud = A.m.userData; if (ud.legs) ud.legs.forEach(function (l, k) { l.rotation.x = -1.2; l.rotation.z = (k ? 1 : -1) * 0.5; });
+        /* Ael titube, la bouteille à la main */
+        if (drunk && !down) { B.m.rotation.z = Math.sin(t * 2.6) * 0.16; B.m.userData.head.rotation.z = Math.sin(t * 2.6 + 1) * 0.2; }
+        var hand = B.m.userData.armL; bottle.visible = drunk && !down; if (bottle.visible) { var wp = new T.Vector3(0, -0.34, 0.04); hand.localToWorld(wp); bottle.position.copy(wp); }
+        tau.m.rotation.z = kick < 0 ? Math.sin(t * 2.2 + 2) * 0.12 : 0;
+        /* le coup de pied sauté du taulard */
+        if (kick >= 0) {
+          kick += dt; var k = Math.min(1, kick / 0.45), ud = tau.m.userData;
+          tau.m.position.y = Math.sin(Math.min(1, kick / 0.7) * Math.PI) * 0.75;
+          ud.legs[0].rotation.x = -1.9 * k; ud.legs[1].rotation.x = 0.4 * k; tau.m.rotation.x = -0.35 * k;
+          if (kick > 0.9) { kick = -1; tau.m.position.y = 0; tau.m.rotation.x = 0; ud.legs[0].rotation.x = 0; ud.legs[1].rotation.x = 0; }
+        }
+        /* Bilal propulsé sur Ael */
+        if (fly >= 0) {
+          fly += dt; var q = Math.min(1, fly / 0.75);
+          A.m.position.lerpVectors(flyFrom, flyTo, q); A.m.position.y = Math.sin(q * Math.PI) * 1.4; A.m.rotation.z = q * Math.PI * 3;
+          if (q >= 1) { fly = -1; A.m.rotation.z = 0; }
+        }
       });
-      at(0, function () { clearAll(); stand(A); stand(B); riding = false; B.m.visible = true; lucie.m.visible = false; B.put(1.4, 0.4, -0.5); A.put(-9, 0.6, Math.PI / 2); A.m.visible = false; A.speed = 4.2; });
-      at(1.0, function () { say(B, 'hehe… regarde ça', 1.6); xpose(B, 'laugh'); });
-      at(2.6, function () { poof(B.m.position.x, 0.9, B.m.position.z, 0xFFB0D0); ev('morph'); });
-      at(2.8, function () { B.m.visible = false; lucie.put(B.m.position.x, B.m.position.z, -0.6); lucie.m.visible = true; stand(lucie); });
-      at(3.6, function () { xpose(lucie, 'wave'); say(lucie, 'Coucou Bilal… t\'as eu ton galop 3 ? 🐴', 2.6, '#C0306A'); ev('chime'); });
-      at(5.6, function () { A.m.visible = true; riding = true; A.go(-1.3, 0.6, Math.PI / 2); ev('taps'); });
-      at(7.0, function () { say(A, 'GALOP 3 VALIDÉ BÉBÉ 🐎', 2.0); ev('stamp'); });
-      at(7.8, function () { hearts = S.label('❤️ ❤️', { h: 0.4, stroke: false, par: A.m }); hearts.position.set(0, 1.85, 0); hearts.life = 2.2; bubbles.push(hearts); ev('wave'); });
-      at(9.4, function () { poof(lucie.m.position.x, 0.9, lucie.m.position.z, 0xFFFFFF); ev('morph'); });
-      at(9.6, function () { lucie.m.visible = false; B.put(lucie.m.position.x, lucie.m.position.z, -Math.PI / 2); B.m.visible = true; xpose(B, 'laugh'); say(B, "C'EST AEL FDP 😂", 2.4, '#C0306A'); ev('shout'); });
-      at(10.2, function () { A.pose = 'sad'; });
-      at(12.0, function () { stand(B); B.pose = 'sad'; big('AURA −1000', '#B98CFF', 2.9); ev('perte'); [0, 0.3, 0.6].forEach(function (d) { can(A, null, d); can(B, null, d + 0.15); }); });
-      at(13.6, function () { big('−3 🥫 CHACUN', '#FF4D5E', 2.05, 99, 0, true); });
+      at(0, function () { clearAll(); stand(A); stand(B); stand(tau); drunk = true; down = false; kick = fly = -1; A.m.rotation.z = B.m.rotation.z = 0;
+        B.put(-1.7, 0.5, 0.3); A.put(0.5, 0.7, -0.2); tau.put(2.8, 0.1, -Math.PI / 2); tau.face = -Math.PI / 2; A.face = -0.2; });
+      at(0.8, function () { say(B, 'hic… 🍾 JUAN-LES-PINS LA NUIIIT', 2.0); ev('chime'); });
+      at(3.0, function () { B.face = Math.PI / 2; xpose(B, 'shout'); say(B, 'EH TOI LE BAGNARD 🖕 VIENS LÀ !', 2.2, '#C0306A'); ev('shout'); });
+      at(5.3, function () { stand(B); say(tau, 'QUI M\'A PARLÉ ?? 😡', 1.8); ev('stamp'); });
+      at(6.6, function () { tau.speed = 2.6; tau.go(1.45, 0.65, -Math.PI / 2); });
+      at(7.6, function () { A.face = Math.PI / 2; xpose(A, 'beg'); say(A, 'Quoi ?? C\'est pas moi 😳', 1.6); });
+      at(9.2, function () { stand(A); kick = 0; ev('whoosh'); });
+      at(9.6, function () { var l = S.label('BAM 💥', { col: '#FF4D5E', h: 0.6, depthTest: false }); l.position.set(A.m.position.x, 1.5, A.m.position.z + 0.3); l.life = 1.0; l.pop = 0; bubbles.push(l); ev('boom');
+        flyFrom.copy(A.m.position); flyTo.set(B.m.position.x + 0.35, 0, B.m.position.z); fly = 0; A.tgt = null; });
+      at(10.35, function () { ev('boom'); down = true; drunk = false; B.m.rotation.z = 0; xpose(A, 'ko'); xpose(B, 'ko'); stars(A, 3.5); stars(B, 3.5); poof(B.m.position.x, 0.2, B.m.position.z + 0.5, 0xD9C08A, 4); });
+      at(11.4, function () { xpose(tau, 'laugh'); say(tau, 'Hahaha 🍺', 1.6); });
+      at(12.6, function () { [0, 0.3, 0.6].forEach(function (d) { can(A, null, d); can(B, null, d + 0.15); }); ev('perte'); });
+      at(13.6, function () { big('−3 🥫 CHACUN', '#FF4D5E', 2.2, 99, 0, true); ev('malus'); stand(tau); tau.speed = 1.6; tau.go(8, 0.4, null); });
       at(16.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
