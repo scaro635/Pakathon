@@ -722,8 +722,8 @@
         clearAll(); stand(A); stand(B); A.put(-3.5, 0.6, Math.PI / 2); B.put(3.5, 0.6, -Math.PI / 2); A.go(-0.75, 0.2, Math.PI / 2 - 0.5); B.go(0.75, 0.2, -Math.PI / 2 + 0.5); A.m.visible = B.m.visible = true;
       };
       at(0, start);
-      at(1.6, function () { say(A, 'Vas-y, prête-moi 3 canettes', 1.8); ev('chime'); });
-      at(3.4, function () { say(B, 'Shi fu mi : le perdant prête !', 2.2); });
+      at(1.6, function () { say(A, 'Allô, t\'es un lourd, rends ma thune 😤', 1.8); ev('chime'); });
+      at(3.4, function () { say(B, 'Shi fu mi et je te rembourse plus tard 🤞', 2.2); });
       at(5.2, function () { A.pose = B.pose = 'think'; ev('ready'); S.waiting = true; if (opt.demo) setTimeout(function () { S.demoPick(); }, 1200); });
       S.after = function (w) {
         var W = w ? B : A, Lo = w ? A : B; S.waiting = false;
