@@ -1034,8 +1034,10 @@
     await sleep(7600); V.intro = false;
     for (var r = 1; r <= 3 && alive.length; r++) {
       V.round = r; V.doors = null; V.sw = null; V.voted = []; V.until = Date.now() + 15000; changed();
+      music('portes', true, 0.9);
       var ch = {};
       await askAll(alive.slice(), { t: 'choice', title: 'Manche ' + r + ' : derrière quelle porte tu te caches ?', sub: 'Le Suédois arrive avec son schlass.', opts: [[1, '🚪 Porte 1'], [2, '🚪 Porte 2'], [3, '🚪 Porte 3'], [4, '🚪 Porte 4']], cols: 2 }, 15000, function () { return 1 + rnd(4); }, function (id, v) { ch[id] = Math.max(1, Math.min(4, +v || 1)); V.voted.push(id); changed(); });
+      if (curMusic === 'portes') stopMusic();
       V.doors = ch; V.until = 0; changed(); await sleep(3300);
       var sw = 1 + rnd(4); V.sw = sw; changed(); await sleep(1400);
       V.hit = alive.filter(function (id) { return ch[id] === sw; });
