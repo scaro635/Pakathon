@@ -603,6 +603,7 @@
       if (seen) { var by = seen.by === '_tv' ? 'le groupe' : P(seen.by).n; G.view = { k: 'card', icon: '🚨', title: 'Grillé !', sub: esc(by) + ' l\'a vu · ' + esc(p.n) + ' −3 canettes', color: '#FF4D5E' }; changed(); addCans(p, -3, 'triche grillée'); await sleep(2200); dice = [d6()]; }
       else { dice = [c]; note = 'pas vu pas pris'; }
     } else dice = [d6()];
+    dice = dice.map(Number); // un chiffre choisi au téléphone (Pastis) peut arriver sous forme de texte
     G.view = { k: 'dice', who: p.id, vals: dice, note: note }; changed(); sfx('dice');
     // un 4 : le dé reste affiché pendant les 14 s du son, puis le jeu reprend
     if (dice.indexOf(4) >= 0) { quatre(); await sleep(14000); } else await sleep(1900);
