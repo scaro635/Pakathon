@@ -1137,6 +1137,46 @@
       at(20.0, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
+    /* ---------- Raphael : sortie de boîte à Alicante, il donne tout à Afida et Turner pour leur taxi ---------- */
+    if (kind === 'af') {
+      street(); A = S.actor(A0);
+      var club = shop(-2.4, -1.7, 3.4, 3.4, 1.6, 0x2A1A3A, '🪩 CLUB', '#FF6FB1');
+      var alc = S.label('📍 ALICANTE', { col: '#FFD36B', h: 0.5 }); alc.position.set(0, 3.3, -1.5);
+      var neon = new T.PointLight(0xFF6FB1, 1.2, 6); neon.position.set(-2.4, 2.2, -0.4); scene.add(neon);
+      var vid = npc('__videur', '', '#151515', { hair: '#111', hs: 'buzz', skin: '#6B4A30', shirt: '#151515', pants: '#151515', mouth: 'neutral' }, { tag: false, scale: 1.25 });
+      var afi = npc('__afida', 'Afida', '#FF6FB1', { female: true, hair: '#F3D36B', hs: 'long', lips: '#E0457B', shirt: '#FF6FB1', pants: '#FF6FB1', skin: '#E8B894', mouth: 'smile' });
+      var tur = npc('__turner', 'Turner', '#C0283A', { female: true, hair: '#1A1010', hs: 'long', lips: '#C0283A', shirt: '#C0283A', pants: '#2A1A1A', skin: '#D8A888', mouth: 'smile' });
+      /* le taxi */
+      var taxi = new T.Group(); scene.add(taxi);
+      add(new T.BoxGeometry(2.2, 0.55, 1.05), toon(0xF2EFE6), 0, 0.5, 0, taxi); add(new T.BoxGeometry(1.25, 0.45, 0.98), toon(0xF2EFE6), -0.1, 0.98, 0, taxi);
+      add(new T.BoxGeometry(2.21, 0.1, 1.06), toon(0xD8213B), 0, 0.55, 0, taxi);
+      [-0.4, 0.25].forEach(function (x) { S.plane(0.5, 0.32, toon(0x1F2850, 0x3A4A7A, 0.4), x - 0.1, 0.98, 0.5, 0, taxi); });
+      [[-0.7, 0.52], [0.7, 0.52], [-0.7, -0.52], [0.7, -0.52]].forEach(function (q) { var wh = add(new T.CylinderGeometry(0.22, 0.22, 0.14, 14), toon(0x111116), q[0], 0.22, q[1], taxi); wh.rotation.x = Math.PI / 2; });
+      var tsign = S.label('TAXI', { col: '#111', bg: '#FFD36B', h: 0.22, par: taxi }); tsign.position.set(-0.1, 1.38, 0);
+      var black = S.label('… 5 h du matin …', { col: '#F2EFE6', h: 0.5, depthTest: false }); black.visible = false;
+      var drunk = false, drive = false, TX = 2.6;
+      S.upd.push(function (dt, t) {
+        if (drunk) A.m.rotation.z = Math.sin(t * 2.6) * 0.12; else A.m.rotation.z = 0;
+        if (drive) { TX += dt * 4.5; } taxi.position.set(TX, 0, 0.9);
+      });
+      function bills(d) { for (var i = 0; i < 9; i++) (function (i) { at(d + i * 0.16, function () { var l = S.label('💸', { h: 0.34, stroke: false }); var tg = i % 2 ? afi : tur; l.position.set(A.m.position.x, 1.3, A.m.position.z + 0.2); l.life = 1.0; l.pop = 0; bubbles.push(l); var x0 = A.m.position.x, x1 = tg.m.position.x, t0 = 0; fx.push({ t: 0, objs: [], step: function (tt) { var q = Math.min(1, tt / 0.8); l.position.set(x0 + (x1 - x0) * q, 1.3 + Math.sin(q * Math.PI) * 0.8, A.m.position.z + 0.2); return tt < 0.9; } }); if (i % 3 === 0) ev('can'); }); })(i); }
+      at(0, function () { clearAll(); [A, afi, tur, vid].forEach(stand); drunk = drive = false; TX = 2.6; black.visible = true; black.position.set(0.4, 1.6, 2.5);
+        A.put(-2.4, -0.6, 0.6); A.m.visible = false; vid.put(-1.2, -0.5, 0.4); afi.m.visible = tur.m.visible = true; afi.put(1.3, 0.5, -1.2); tur.put(1.9, 0.2, -1.2); A.speed = 1.4; });
+      at(1.8, function () { black.visible = false; A.m.visible = true; drunk = true; A.go(-0.4, 0.6, 0.6); ev('whoosh'); });
+      at(2.8, function () { say(A, 'WOOOH ALICANTE 🥳', 1.6); ev('chime'); });
+      at(4.6, function () { A.face = Math.PI / 2; xpose(afi, 'beg'); say(afi, 'Tu nous dépannes 10 € pour le taxi ? 🥺', 2.4, '#C0306A'); ev('ask'); });
+      at(7.2, function () { stand(afi); xpose(A, 'hand'); say(A, '10 € ?? Tenez, prenez tout ! 💸', 2.0); });
+      bills(7.6);
+      at(8.0, function () { can(A, afi, 0); can(A, tur, 0.3); can(A, afi, 0.6); can(A, tur, 0.9); });
+      at(9.8, function () { stand(A); xpose(afi, 'shock'); xpose(tur, 'shock'); say(tur, '…On demandait 10 € 😳', 1.8, '#C0306A'); });
+      at(11.8, function () { stand(afi); stand(tur); afi.speed = tur.speed = 2.2; afi.go(TX - 0.3, 0.3); tur.go(TX + 0.4, 0.3); xpose(A, 'wave'); });
+      at(12.9, function () { afi.m.visible = tur.m.visible = false; ev('door'); });
+      at(13.3, function () { drive = true; ev('engine'); stand(A); });
+      at(14.6, function () { A.pose = 'sad'; A.face = 0.2; say(A, 'Bon… je rentre à pied 🚶', 1.8); });
+      at(16.6, function () { big('−6 CASES · −4 🥫', '#FF4D5E', 2.4, 99, 0, true); ev('malus'); });
+      at(18.8, function () { ev('end'); if (opt.demo) S.replay(); });
+    }
+
     /* ---------- Ael : la cloche à capotes ---------- */
     if (kind === 'cl') {
       street(); tile(-1.6, 0.6, 0xFF9F43, ''); people();
@@ -1180,7 +1220,7 @@
     S.demoPick = function () { if (!S.alive) return; demoN++; var r = demoN % 3 === 1 ? { a: 'p', b: 'p' } : { a: 'pfc'[demoN % 3], b: 'pfc'[(demoN + 2) % 3] }; r.r = 'demo' + demoN; reveal(r); };
     S.replay = function () { setTimeout(function () { if (!S.alive) return; reset(); }, 400); };
     S.upd.push(function (dt) { fire(dt); });
-    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 3.0, 6.4, 0, 0.8, -0.8] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
+    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], af: [0, 2.2, 6.2, 0, 1.0, -0.6], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 3.0, 6.4, 0, 0.8, -0.8] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
     S.start();
     return {
       sync: function (v) {

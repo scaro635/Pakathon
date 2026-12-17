@@ -832,7 +832,14 @@
         await myst3d(p, ev, null, { from: 5.3, to: 10.9 }); tourMusic();
         await validate(p, 'Raphael a mis un truc sur sa tête à temps ?'); break;
       }
-      case 'afida': await myst3d(p, ev); await backFx([p], 6, 'Le taxi d\'Afida', 4); break;
+      case 'afida': {
+        /* sortie de boîte à Alicante : Raph donne tout à Afida et Turner pour leur taxi */
+        var dnA, dPA = new Promise(function (r) { dnA = guard(r); }); needMusic('afida');
+        stopMusic(); G.view = { k: 'duo', title: '💸 Le taxi d\'Alicante', sub: '', color: '#FF6FB1' };
+        mount3d({ mode: 'mini', kind: 'duo', duo: 'af', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnA(); else if (e === 'ask') music('afida', true, 1); else if (e !== 'ready') sfx(e); } });
+        changed(); wait(30000, function () { dnA(); });
+        await dPA; stopMusic(); await backFx([p], 6, 'Le taxi d\'Alicante', 4); break;
+      }
       case 'djschneck': {
         /* DJ Schneck mixe sur sa case, ses fans l'emportent 3 cases plus loin (même son que l'ancien caméléon) */
         var dnD, dPD = new Promise(function (r) { dnD = guard(r); }); needMusic('bilalcam');
