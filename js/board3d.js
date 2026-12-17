@@ -1037,9 +1037,9 @@
         };
       } else if (ev === 'baby') {
         var dCy = cellD[c], d3y = cellD[Math.max(0, c - 6)];
-        var bb = person({ body: 0xFF5FA8, skin: 0x8A5A3C, hair: 0x1A0E08, long: true, lips: 0xD0163A, label: 'SA BABY', labelCol: '#FF8CC4' }); bb.scale.setScalar(1.2);
+        var bb = person({ body: 0xFF5FA8, skin: 0xF6DCCB, hair: 0xF0D27A, long: true, lips: 0xD0163A, label: 'ALEXIA', labelCol: '#FF8CC4' }); bb.scale.setScalar(1.2);
         var rv = person({ body: 0x2A2D48, skin: 0x5A3A26, hair: 0x111111, label: 'UN AUTRE GARS', labelCol: '#FF8C96' }); rv.scale.setScalar(1.15);
-        bb.remove(bb.userData.tag); rv.remove(rv.userData.tag);
+        rv.remove(rv.userData.tag); // seule Alexia garde son nom
         var sco = new T.Group(); scene.add(sco);
         add(new T.BoxGeometry(0.34, 0.22, 1.0), toon(0xE23B3B), 0, 0.34, 0, sco); add(new T.BoxGeometry(0.3, 0.12, 0.5), toon(0x15172A), 0, 0.5, -0.15, sco); add(new T.CylinderGeometry(0.03, 0.03, 0.6, 6), toon(0x888888), 0, 0.68, 0.42, sco);
         [-0.42, 0.42].forEach(function (z) { var w = add(new T.CylinderGeometry(0.17, 0.17, 0.1, 14), toon(0x111111), 0, 0.17, z, sco); w.rotation.z = Math.PI / 2; });
