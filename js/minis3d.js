@@ -1163,7 +1163,7 @@
       at(0, function () { clearAll(); [A, afi, tur, vid].forEach(stand); drunk = drive = false; TX = 2.6; black.visible = true; black.position.set(0.4, 1.6, 2.5);
         A.put(-2.4, -0.6, 0.6); A.m.visible = false; vid.put(-1.2, -0.5, 0.4); afi.m.visible = tur.m.visible = true; afi.put(1.3, 0.5, -1.2); tur.put(1.9, 0.2, -1.2); A.speed = 1.4; });
       at(1.8, function () { black.visible = false; A.m.visible = true; drunk = true; A.go(-0.4, 0.6, 0.6); ev('whoosh'); });
-      at(2.8, function () { say(A, 'WOOOH ALICANTE 🥳', 1.6); ev('chime'); });
+      at(2.8, function () { say(A, 'HOLA CHICAS 😏', 1.6); ev('chime'); });
       at(4.6, function () { A.face = Math.PI / 2; xpose(afi, 'beg'); say(afi, 'Tu nous dépannes 10 € pour le taxi ? 🥺', 2.4, '#C0306A'); ev('ask'); });
       at(7.2, function () { stand(afi); xpose(A, 'hand'); say(A, '10 € ?? Tenez, prenez tout ! 💸', 2.0); });
       bills(7.6);
