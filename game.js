@@ -238,11 +238,11 @@
   function stopMusic() { curMusic = null; if (window.PakaSFX) window.PakaSFX.stopMusic(); }
   var quatreT = 0;
   function tourMusic() { if (Date.now() < quatreT) return; if (curMusic !== 'tour') music('tour', false, 0.35); }
-  // quelqu'un fait 4 aux dés : le son passe 14 s, puis la musique du plateau reprend
+  // quelqu'un fait 4 aux dés : le son passe 7 s, puis la musique du plateau reprend
   function quatre() {
     if (curMusic === 'quatre') stopMusic(); // deux 4 d'affilée : le son repart du début
-    quatreT = Date.now() + 14000; music('quatre', true, 1);
-    setTimeout(function () { if ((curMusic === 'quatre' || !curMusic) && G.phase === 'game' && Date.now() >= quatreT) { curMusic = null; tourMusic(); } }, 14100);
+    quatreT = Date.now() + 7000; music('quatre', true, 1);
+    setTimeout(function () { if ((curMusic === 'quatre' || !curMusic) && G.phase === 'game' && Date.now() >= quatreT) { curMusic = null; tourMusic(); } }, 7100);
   }
 
   /* ---------- 3D ---------- */
@@ -605,8 +605,8 @@
     } else dice = [d6()];
     dice = dice.map(Number); // un chiffre choisi au téléphone (Pastis) peut arriver sous forme de texte
     G.view = { k: 'dice', who: p.id, vals: dice, note: note }; changed(); sfx('dice');
-    // un 4 : le dé reste affiché pendant les 14 s du son, puis le jeu reprend
-    if (dice.indexOf(4) >= 0) { quatre(); await sleep(14000); } else await sleep(1900);
+    // un 4 : le dé reste affiché pendant les 7 s du son, puis le jeu reprend
+    if (dice.indexOf(4) >= 0) { quatre(); await sleep(7000); } else await sleep(1900);
     await move(p, dice.reduce(function (a, b) { return a + b; }, 0));
     G.view = { k: 'board', who: p.id }; showBoard(p); tourMusic(); changed();
     await sleep(1400);
