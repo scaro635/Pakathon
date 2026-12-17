@@ -767,6 +767,7 @@
     // 3 s maximum : ensuite la scène démarre
     if (G.claims[p.id]) await askT(p.id, { t: 'choice', title: '📱 Hortense 💦', sub: 'Tu me rejoins dans la piscine ? 🏊‍♀️', opts: [['ok', 'J\'arrive 🦆', 0, 1]] }, 3000, 'ok');
     else await sleep(3000);
+    G.view = { k: 'none' }; changed(); // le message disparaît, la scène prend tout l'écran
   }
   function myst3d(p, ev, other, part) {
     return new Promise(function (res) {
