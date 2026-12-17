@@ -1165,13 +1165,13 @@
     var T = S.T, scene = S.scene, add = S.add, toon = S.toon;
     scene.background = new T.Color(0x2A3A6B); scene.fog = new T.Fog(0x2A3A6B, 26, 60);
     S.lights({ sky: 0xdfe8ff, ground: 0x1a3a22, hemi: 0.85, sunI: 0.7, sx: 4, sy: 16, sz: 8 });
-    var X0 = -13, X1 = 13, LANES = [-2.1, -0.7, 0.7, 2.1];
+    var X0 = -13, X1 = 13, LANES = [-2.4, -1.2, 0, 1.2, 2.4];
     /* pelouse, piste en sable, lices blanches */
     S.plane(80, 50, toon(0x2F7A3A), 0, -0.01, 0, -Math.PI / 2).receiveShadow = true;
     S.plane(40, 6.2, toon(0xB98A5A), 0, 0.01, 0, -Math.PI / 2).receiveShadow = true;
     var rail = toon(0xF2EFE6);
     [-3.15, 3.15].forEach(function (z) { add(new T.BoxGeometry(40, 0.08, 0.08), rail, 0, 0.9, z); for (var x = -20; x <= 20; x += 2) add(new T.BoxGeometry(0.08, 0.9, 0.08), rail, x, 0.45, z); });
-    LANES.slice(0, 3).forEach(function (z, i) { S.plane(40, 0.04, S.basic(0xE8D2B0, 0.5), 0, 0.02, (z + LANES[i + 1]) / 2, -Math.PI / 2); });
+    LANES.slice(0, 4).forEach(function (z, i) { S.plane(40, 0.04, S.basic(0xE8D2B0, 0.5), 0, 0.02, (z + LANES[i + 1]) / 2, -Math.PI / 2); });
     /* ligne d'arrivée à damier + poteau */
     var chk = S.ctex(64, 256, function (g, w, h) { for (var y = 0; y < 16; y++) for (var x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#fff'; g.fillRect(x * 16, y * 16, 16, 16); } });
     S.plane(0.6, 6.2, new T.MeshToonMaterial({ map: chk, gradientMap: S.grad }), X1, 0.025, 0, -Math.PI / 2);
@@ -1179,7 +1179,7 @@
     var arr = S.label('🏁 ARRIVÉE', { col: '#FFD36B', h: 0.5 }); arr.position.set(X1, 3.6, -3.4);
     /* stalles de départ */
     var gateM = toon(0x3A6FD8);
-    LANES.forEach(function (z) { add(new T.BoxGeometry(1.2, 1.8, 0.08), gateM, X0 - 1.5, 0.9, z - 0.62); add(new T.BoxGeometry(1.2, 1.8, 0.08), gateM, X0 - 1.5, 0.9, z + 0.62); });
+    LANES.forEach(function (z) { add(new T.BoxGeometry(1.2, 1.8, 0.08), gateM, X0 - 1.5, 0.9, z - 0.55); add(new T.BoxGeometry(1.2, 1.8, 0.08), gateM, X0 - 1.5, 0.9, z + 0.55); });
     add(new T.BoxGeometry(1.3, 0.2, 5.4), gateM, X0 - 1.5, 1.9, 0);
     /* tribunes pleines */
     var crowd = S.ctex(256, 64, function (g, w, h) { g.fillStyle = '#1A1E30'; g.fillRect(0, 0, w, h); for (var i = 0; i < 260; i++) { g.fillStyle = ['#1B2F6B', '#D8213B', '#F2EFE6', '#3EB1E8', '#FFD36B', '#2ECC71'][i % 6]; g.beginPath(); g.arc((i * 37) % w, (i * 13) % h, 3, 0, 6.3); g.fill(); } });
@@ -1252,7 +1252,7 @@
       var rest = riders.map(function (rd, i) { return i; }).filter(function (i) { return i !== win; }).sort(function () { return rnd() - 0.5; });
       rest.forEach(function (i, j) { times[i] = j === 0 ? 16.5 + 0.35 + rnd() * 0.4 : 17.6 + j * 0.7 + rnd() * 0.6; });
       return riders.map(function (rd, i) {
-        var N = 300, F = [0], sh = (rnd() - 0.5) * 0.12, ph = rnd() * 6, ev = (EVT[rd.k] || []).map(function (e) { return [e[0] + sh, e[1], e[2], e[3]]; }), acc = 0;
+        var N = 300, F = [0], sh = (rnd() - 0.5) * 0.12, ph = rnd() * 6, ev = [], acc = 0;
         for (var n = 1; n <= N; n++) { var u = n / N, s = 1 + 0.22 * Math.sin(u * 9 + ph) + 0.1 * Math.sin(u * 23 + ph * 2); ev.forEach(function (e) { if (u >= e[0] && u < e[0] + e[1]) s = e[2]; }); if (u < 0.06) s *= u / 0.06 + 0.2; acc += s; F.push(acc); }
         F = F.map(function (f) { return f / acc; });
         return { F: F, T: times[i], ev: ev };
@@ -1273,8 +1273,7 @@
           var c = curves[i], u = raceT / c.T, p = prog(c, raceT), p2 = prog(c, raceT + 0.05);
           x = X0 + p * (X1 - X0 + 1.5); mv = u < 1.08 && Math.abs(p2 - p) > 1e-5; back = p2 < p;
           c.ev.forEach(function (e) { if (u >= e[0] - 0.02 && u < e[0] + e[1] + 0.06) lbl = e[3]; });
-          if (rd.k === 'lalbi' && u < 1) wob = Math.sin(raceT * 5) * 0.18;
-          if (!lead || x > lead.x) lead = rd;
+                    if (!lead || x > lead.x) lead = rd;
         }
         rd.x = x;
         var hg = rd.h.g; hg.position.set(x, mv ? Math.abs(Math.sin(t * 14 + i)) * 0.1 : 0, rd.z + wob); hg.rotation.y = back ? -Math.PI / 2 : Math.PI / 2;

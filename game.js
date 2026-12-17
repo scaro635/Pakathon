@@ -927,7 +927,7 @@
     cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'La recette (7 ingrédients) est sur la TV et en haut de ton téléphone : retrouve-les parmi les 15.', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
-    galop: ['🏇', ['Une course, 4 concurrents, chacun avec sa cote.', 'Mise tes canettes sur UN concurrent depuis ton téléphone.', 'S\'il gagne : ta mise × sa cote. Sinon, ta mise est perdue.']],
+    galop: ['🏇', ['Une course, 5 concurrents, chacun avec sa cote.', 'Mise tes canettes sur UN concurrent depuis ton téléphone.', 'S\'il gagne : ta mise × sa cote. Sinon, ta mise est perdue.']],
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
     raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
     unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
@@ -1122,7 +1122,7 @@
     { k: 'lalbi', n: 'Lalbi', d: 'Bilal à l\'envers', o: 6 }
   ];
   MG.galop = async function () {
-    var rid = shuffle(RIDERS).slice(0, 4);
+    var rid = shuffle(RIDERS); // les 5 courent, dans un ordre de couloirs au hasard
     var bets = {}, V = { k: 'galop', phase: 'bet', riders: rid, bets: bets, voted: [], until: Date.now() + 60000, seed: 1 + rnd(9999) };
     mini3d('galop'); G.view = V; changed(); music('pmu', false, 0.5);
     function left() { return V.until - Date.now(); }
@@ -1148,7 +1148,7 @@
     Object.keys(bets).forEach(function (id) { var p = P(id), b = bets[id]; b[1] = Math.max(1, Math.min(p.cans, b[1])); p.cans -= b[1]; });
     /* présentation façon 100 m à la télé : gros plan sur chaque cavalier */
     V.until = 0; V.phase = 'intro';
-    for (var i = 0; i < rid.length; i++) { V.i = i; changed(); sfx('event'); await sleep(3400); }
+    for (var i = 0; i < rid.length; i++) { V.i = i; changed(); sfx('event'); await sleep(3000); }
     /* la course : chaque cheval a la même chance de gagner */
     V.win = rnd(rid.length); V.phase = 'race'; V.i = -1; changed(); sfx('buzzer');
     await sleep(19500);
