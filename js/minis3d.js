@@ -446,6 +446,14 @@
     for (var k = 0; k < 4; k++) { var b = add(new T.BoxGeometry(PW + 8, 0.6, 1.2), crowdM, 0, 0.3 + k * 0.6, -(PH / 2 + 1.6 + k * 1.1)); b.castShadow = false; }
     [-1, 1].forEach(function (s) { for (var k2 = 0; k2 < 3; k2++) { var b2 = add(new T.BoxGeometry(1.2, 0.6, PH + 4), crowdM, s * (PW / 2 + 2.4 + k2 * 1.1), 0.3 + k2 * 0.6, 0); b2.castShadow = false; } });
     [[-10, -8], [10, -8], [-10, 8], [10, 8]].forEach(function (q) { add(new T.CylinderGeometry(0.12, 0.15, 9, 8), toon(0x8C8FA3), q[0], 4.5, q[1]); add(new T.BoxGeometry(1.4, 0.7, 0.2), toon(0xFFFFFF, 0xFFFFE0, 1), q[0], 9, q[1]).lookAt(0, 0, 0); });
+    /* dans les tribunes : Yohan et Youssef qui s'embrassent */
+    var lovers = [S.actor({ id: '__kYohan', name: 'Yohan', color: '#3EE6E0' }, { tag: true, scale: 1.35 }), S.actor({ id: '__kYoussef', name: 'Youssef', color: '#3EE6E0' }, { tag: true, scale: 1.35, traits: { skin: '#A8714A', hair: '#1A0E08', hs: 'curly', shirt: '#1B1D2E', pants: '#1B1D2E' } })];
+    lovers.forEach(function (a, i) { a.ride = 0.6; a.put(-10.4 + i * 0.5, -6.6, i ? -Math.PI / 2 : Math.PI / 2); a.face = i ? -Math.PI / 2 : Math.PI / 2; if (a.tag) a.tag.position.y = i ? 1.72 : 1.42; });
+    var loveT = 0;
+    S.upd.push(function (dt, t) {
+      lovers.forEach(function (a, i) { var ud = a.m.userData; a.m.position.y = 0.6; ud.head.rotation.z = (i ? -1 : 1) * 0.25; ud.arm.rotation.x = -1.2; ud.armL.rotation.x = -1.2; ud.arm.rotation.z = 0.5; ud.armL.rotation.z = -0.5; a.m.rotation.z = (i ? -1 : 1) * Math.sin(t * 4) * 0.04; });
+      loveT -= dt; if (loveT <= 0) { loveT = 1.1; var l = S.label(['❤️', '💋', '❤️'][Math.floor(t) % 3], { h: 0.4, stroke: false }); l.position.set(-10.15 + (Math.random() - 0.5) * 0.3, 2.5, -6.6); scene.add(l); var t0 = t; S.upd.push(function (d2, t2) { if (!l.parent) return; var k = t2 - t0; l.position.y = 2.3 + k * 0.5; l.material.opacity = Math.max(0, 1 - k / 1.6); if (k > 1.6) scene.remove(l); }); }
+    });
     /* banc des potes, au bord du terrain */
     opt.players.forEach(function (p, i) { var x = (i - (opt.players.length - 1) / 2) * 1.1, a = S.actor(p, { scale: 1.1 }); a.put(x, PH / 2 + 1.4, Math.PI); a.face = Math.PI; a.tag.position.y = 1.5; });
     var betTag = {}; opt.players.forEach(function (p) { var a = S.byId(p.id), t = S.label('', { col: '#FFD36B', h: 0.26 }); t.position.set(a.m.position.x, 2.1, a.m.position.z); t.visible = false; betTag[p.id] = t; });
