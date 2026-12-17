@@ -46,7 +46,6 @@
   var MYST_SND = { ruben: 'chime', pucker: 'chime', nope: 'shout', smack: 'clink', safe: 'sad', duck: 'morph', cham: 'morph', pick: 'stamp', run: 'whoosh', gain: 'plus', siren: 'siren', stop: 'shout', protest: 'mumble', drive: 'engine', drop: 'can', leave: 'engine', buzz: 'buzz', go: 'shout', splash: 'splash', tiny: 'sad', announce: 'shout', bite0: 'bark', robe: 'invoke', mamie: 'chime', circle: 'chime', cam: 'siren', flee: 'engine', talk: 'chime', car: 'engine', shout: 'honk', wig: 'right', win: 'fanfare', lose: 'malus', ring: 'ring', taxi: 'honk', appear: 'chime', love: 'chime', scoot: 'honk', grab: 'shout', chase: 'whoosh' };
   var DEFI = {
     tour: ['Ish ish', ['Fais le tour de la maison avec une balle de ping-pong au pied.', 'En disant « ish ish » et en te léchant les babines.']],
-    pona: ['Pona Nini', ['Mets Pona Nini de Tiakola en boucle dans ton casque.', 'Pendant tout un tour, sans l\'enlever.']],
     lisse: ['Trop lisse', ['Les autres lancent un sujet.', 'Oscar doit prendre position, clairement.']],
     pfut: ['Subathon', ['Ael doit regarder le subathon pendant tout le prochain tour.', 'Le groupe valide une fois le tour terminé.']],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
@@ -947,6 +946,14 @@
         mount3d({ mode: 'mini', kind: 'duo', duo: 'cl', players: [{ id: p.id, name: p.n, color: p.c }, { id: bq.id, name: bq.n, color: bq.c }], onEvent: function (e) { if (e === 'end') dn(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dn(); });
         await dP; await gainFx(p, 3, 'La cloche d\'Ael : ' + bq.n + ' a apporté les capotes', bq); break;
+      }
+      case 'pona': {
+        tourMusic();
+        G.view = { k: 'card', icon: '🔢', title: 'Un chiffre, Yohan', sub: 'Entre 0 et 20. Tu sauras après à quoi il sert.', dim: true }; changed();
+        var np = await askT(p.id, { t: 'num', title: 'Choisis un chiffre', sub: 'Entre 0 et 20. Tu sauras après à quoi il sert.', min: 0, max: 20, step: 1, def: 15 }, 60000, 15);
+        np = Math.max(0, Math.min(20, Math.round(+np) || 0));
+        G.view = { k: 'defi', who: p.id, title: 'Pona Nini', lines: ['Il a choisi ' + np + ' : il doit réciter ' + (20 - np) + ' mot' + (20 - np > 1 ? 's' : '') + ' des paroles de Pona Nini (Tiakola).', 'Dans l\'ordre, à voix haute, sans regarder son téléphone.', 'Le groupe compte.'] }; changed();
+        await validate(p, 'Yohan a récité ses ' + (20 - np) + ' mots ?'); break;
       }
       case 'top100': {
         tourMusic();
