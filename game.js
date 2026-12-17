@@ -1134,7 +1134,7 @@
   MG.galop = async function () {
     var rid = shuffle(RIDERS); // les 5 courent, dans un ordre de couloirs au hasard
     var bets = {}, V = { k: 'galop', phase: 'bet', riders: rid, bets: bets, voted: [], until: Date.now() + 60000, seed: 1 + rnd(9999) };
-    mini3d('galop'); G.view = V; changed(); music('pmu', false, 0.5);
+    mini3d('galop'); G.view = V; changed(); music('pmu', false, 0.5); needMusic('galop1');
     function left() { return V.until - Date.now(); }
     function seen(id) { if (V.voted.indexOf(id) < 0) V.voted.push(id); changed(); }
     var opts = rid.map(function (r, i) { return [i, r.n + ' · cote ' + String(r.o).replace('.', ',')]; });
@@ -1158,9 +1158,13 @@
     Object.keys(bets).forEach(function (id) { var p = P(id), b = bets[id]; b[1] = Math.max(1, Math.min(p.cans, b[1])); p.cans -= b[1]; });
     /* présentation façon 100 m à la télé : gros plan sur chaque cavalier */
     V.until = 0; V.phase = 'intro';
-    for (var i = 0; i < rid.length; i++) { V.i = i; changed(); sfx('event'); await sleep(3000); }
+    /* le son de la course démarre 8 s avant le départ : à sa 8e seconde, les chevaux partent */
+    for (var i = 0; i < rid.length; i++) {
+      V.i = i; changed(); sfx('event');
+      if (i === rid.length - 3) { await sleep(1000); music('galop1', true, 1); await sleep(2000); } else await sleep(3000);
+    }
     /* la course : chaque cheval a la même chance de gagner */
-    V.win = rnd(rid.length); V.phase = 'race'; V.i = -1; changed(); sfx('buzzer');
+    V.win = rnd(rid.length); V.phase = 'race'; V.i = -1; changed();
     await sleep(19500);
     V.phase = 'end'; changed(); stopMusic(); sfx('fanfare'); await sleep(4200);
     var w = rid[V.win];
