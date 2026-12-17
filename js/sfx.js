@@ -167,6 +167,8 @@
     unlock: unlock,
     music: startMusic,
     stopMusic: stopMusic,
+    /* un extrait audio joué une fois, par-dessus la musique (sans la couper) */
+    clip: function (n, vol) { if (!unlock()) return; loadMusic(n).then(function (bf) { if (!bf) return; var src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = bf; g.gain.value = vol || 1; src.connect(g); g.connect(master); src.start(); }); },
     play: function (name, delay, arg) { if (!unlock() || !S[name]) return 0; return S[name](now() + (delay || 0), arg); },
     scene: function (id) { if (!unlock()) return; var t = now(); (SCENES[id] || []).forEach(function (s) { S[s[0]](t + s[1], s[2]); }); },
     ready: function () { return !!ctx && ctx.state === 'running'; }

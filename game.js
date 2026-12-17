@@ -236,6 +236,7 @@
   function needMusic(k) { if (!loaded[k]) loaded[k] = loadScript('music/' + k + '.js').catch(function () {}); return gate(loaded[k]); }
   function music(k, once, vol) { curMusic = k; needMusic(k).then(function () { if (curMusic === k && window.PakaSFX) window.PakaSFX.music(k, once, vol); }); }
   function stopMusic() { curMusic = null; if (window.PakaSFX) window.PakaSFX.stopMusic(); }
+  function clip(k, vol) { needMusic(k).then(function () { if (window.PakaSFX && window.PakaSFX.clip) window.PakaSFX.clip(k, vol); }); }
   var quatreT = 0;
   function tourMusic() { if (Date.now() < quatreT) return; if (curMusic !== 'tour') music('tour', false, 0.35); }
   // quelqu'un fait 4 aux dés : le son passe 7 s, puis la musique du plateau reprend
@@ -790,7 +791,7 @@
     var pl = ps.length > 1;
     G.view = { k: 'card', icon: '⏪', title: names(ps) + (pl ? ' reculent' : ' recule') + ' de ' + n + ' cases', color: '#FF4D5E', dim: true,
       sub: esc(why) + (cans ? '<br><b>' + (pl ? 'Chacun ' : '') + '−' + cans + ' 🥫</b>' : '') + '<br>' + ps.map(function (q) { return esc(q.n) + ' → case ' + q.pos; }).join(' · ') };
-    changed(); sfx('malus');
+    changed(); clip('recul', 1.1); // le son du recul (1 s)
     if (cans) ps.forEach(function (q) { addCans(q, -cans, why); });
     await sleep(3200);
   }
