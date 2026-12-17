@@ -30,6 +30,8 @@
   var TYPES = ['depart', 'bleu', 'bleu', 'rouge', 'bleu', 'surprise', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'surprise', 'bleu', 'rouge', 'bleu', 'surprise', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'rouge', 'surprise', 'bleu', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'rouge', 'surprise', 'bleu', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'surprise', 'rouge', 'bleu', 'bleu', 'bleu', 'epicerie', 'bleu', 'rouge', 'surprise', 'bleu', 'arrivee'];
   var SHOPS = { 9: { k: 'clichy', name: 'Épicerie de Clichy', price: 6 }, 18: { k: 'villiers', name: 'Épicerie Villiers', price: 8 }, 27: { k: 'viete', name: 'Épicerie Viète', price: 10 }, 36: { k: 'etoile', name: 'Épicerie Étoile', price: 12 }, 44: { k: 'luxe', name: 'Épicerie de luxe', price: 15 } };
   var END = 49, HALF = 24, MAXR = 12, START_CANS = 10, PACKS = 3;
+  var HAPPY = Math.ceil(MAXR / 2); // happy hour : boissons à moitié prix pendant ce tour
+  function price(k) { var d = DRINKS[k][2]; return G.round === HAPPY && !G.quick ? Math.ceil(d / 2) : d; }
   var DRINKS = { pinte: ['🍺 Double Pinte', 'tu lances 2 dés', 5], pastis: ['🥃 Pastis', 'tu choisis ton chiffre', 8], mojito: ['🍹 Mojito', 'tu échanges ta place', 12] };
   var MYST = {
     Raphael: { bonus: 'charles', defi: 'perruque', malus: 'afida' },
@@ -234,7 +236,14 @@
   function needMusic(k) { if (!loaded[k]) loaded[k] = loadScript('music/' + k + '.js').catch(function () {}); return gate(loaded[k]); }
   function music(k, once, vol) { curMusic = k; needMusic(k).then(function () { if (curMusic === k && window.PakaSFX) window.PakaSFX.music(k, once, vol); }); }
   function stopMusic() { curMusic = null; if (window.PakaSFX) window.PakaSFX.stopMusic(); }
-  function tourMusic() { if (curMusic !== 'tour') music('tour', false, 0.35); }
+  var quatreT = 0;
+  function tourMusic() { if (Date.now() < quatreT) return; if (curMusic !== 'tour') music('tour', false, 0.35); }
+  // quelqu'un fait 4 aux dés : le son passe 14 s, puis la musique du plateau reprend
+  function quatre() {
+    if (curMusic === 'quatre') stopMusic(); // deux 4 d'affilée : le son repart du début
+    quatreT = Date.now() + 14000; music('quatre', true, 1);
+    setTimeout(function () { if ((curMusic === 'quatre' || !curMusic) && G.phase === 'game' && Date.now() >= quatreT) { curMusic = null; tourMusic(); } }, 14100);
+  }
 
   /* ---------- 3D ---------- */
   var board = null;
@@ -348,7 +357,7 @@
     if (G.view.k === 'lobby') bindLobby();
     if (G.view.k === 'rules') { var rg = ovEl.querySelector('#rgo'); if (rg) rg.onclick = function () { if (rulesGo) rulesGo(); }; }
     // barre du haut
-    topEl.innerHTML = G.phase === 'game' && !G.quick ? '<span class="pill">Tour ' + G.round + ' / ' + MAXR + '</span>' + (G.round === MAXR ? '<span class="pill" style="color:#FF4D5E">Dernier tour !</span>' : '') +
+    topEl.innerHTML = G.phase === 'game' && !G.quick ? '<span class="pill">Tour ' + G.round + ' / ' + MAXR + '</span>' + (G.round === HAPPY ? '<span class="pill" style="color:#FFD36B">🍻 Happy hour · boissons −50 %</span>' : '') + (G.round === MAXR ? '<span class="pill" style="color:#FF4D5E">Dernier tour !</span>' : '') +
       '<span class="pill" style="color:#3EE6E0">' + (roomOK ? '📱 manettes actives' : '📺 tout sur la TV') + '</span>' : '';
     // joueurs
     hudEl.innerHTML = G.phase === 'game' ? G.players.map(function (p) {
@@ -529,7 +538,8 @@
       await orderPhase();
       for (var r = 1; r <= MAXR && !G.winner; r++) {
         G.round = r; changed();
-        if (r === MAXR) { G.view = { k: 'card', icon: '⏰', title: 'Dernier tour !', sub: 'Personne chez Dybala à la fin = tout le monde perd.', color: '#FF4D5E' }; changed(); sfx('event'); await sleep(2600); }
+        if (r === HAPPY) { G.view = { k: 'card', icon: '🍻', title: 'Happy hour !', sub: 'Pendant ce tour, toutes les boissons du frigo sont à moitié prix.', color: '#FFD36B' }; changed(); sfx('event'); await sleep(3000); }
+        if (r === MAXR) { G.view = { k: 'card', icon: '⏰', title: 'Dernier tour !', sub: 'Personne chez Dybala à la fin = tout le monde perd.<br>Le mini-jeu de ce tour rapporte le DOUBLE de canettes.', color: '#FF4D5E' }; changed(); sfx('event'); await sleep(2600); }
         for (var i = 0; i < G.order.length && !G.winner; i++) await playTurn(P(G.order[i]));
         if (!G.winner) await miniGame();
       }
@@ -571,14 +581,14 @@
       await sleep(2800); return;
     }
     var o = [['roll', '🎲 Lancer le dé', 0, 1]];
-    Object.keys(DRINKS).forEach(function (k) { var d = DRINKS[k]; o.push([k, d[0] + ' · ' + d[1], p.cans < d[2] ? 1 : 0, 0, '−' + d[2] + ' 🥫']); });
+    Object.keys(DRINKS).forEach(function (k) { var d = DRINKS[k]; o.push([k, d[0] + ' · ' + d[1], p.cans < price(k) ? 1 : 0, 0, '−' + price(k) + ' 🥫' + (price(k) < d[2] ? ' 🍻' : '')]); });
     if (G.opts.cheat && !p.cheat) o.push(['pipe', '🎲 Dé pipé · tu choisis ton chiffre (triche)', 0, 0, '1 fois']);
-    var v = await askT(p.id, { t: 'choice', title: 'À toi !', sub: 'Lance ton dé, ou passe au frigo avant (une boisson par tour).', opts: o }, 90000, 'roll');
+    var v = await askT(p.id, { t: 'choice', title: 'À toi !', sub: G.round === HAPPY ? '🍻 HAPPY HOUR : boissons à moitié prix ce tour !' : 'Lance ton dé, ou passe au frigo avant (une boisson par tour).', opts: o }, 90000, 'roll');
     var dice = [], note = '';
-    if (v === 'pinte') { addCans(p, -5, 'Double Pinte', true); dice = [d6(), d6()]; note = 'Double Pinte'; }
-    else if (v === 'pastis') { addCans(p, -8, 'Pastis', true); var n = await askT(p.id, numPick('Pastis : choisis ton chiffre'), 30000, d6); dice = [n]; note = 'Pastis'; }
+    if (v === 'pinte') { addCans(p, -price('pinte'), 'Double Pinte', true); dice = [d6(), d6()]; note = 'Double Pinte'; }
+    else if (v === 'pastis') { addCans(p, -price('pastis'), 'Pastis', true); var n = await askT(p.id, numPick('Pastis : choisis ton chiffre'), 30000, d6); dice = [n]; note = 'Pastis'; }
     else if (v === 'mojito') {
-      addCans(p, -12, 'Mojito', true);
+      addCans(p, -price('mojito'), 'Mojito', true);
       var others = G.players.filter(function (q) { return q.id !== p.id; });
       var t = await askT(p.id, { t: 'choice', title: 'Mojito : avec qui tu échanges ta place ?', opts: others.map(function (q) { return [q.id, q.n + ' · case ' + q.pos]; }) }, 30000, function () { return others[rnd(others.length)].id; });
       var tq = P(t); if (tq) { var x = p.pos; p.pos = tq.pos; tq.pos = x; sfx('whoosh'); toast('🍹 ' + esc(p.n) + ' et ' + esc(tq.n) + ' échangent leur place'); showBoard(p); changed(); await sleep(1500); }
@@ -594,6 +604,7 @@
       else { dice = [c]; note = 'pas vu pas pris'; }
     } else dice = [d6()];
     G.view = { k: 'dice', who: p.id, vals: dice, note: note }; changed(); sfx('dice');
+    if (dice.indexOf(4) >= 0) quatre();
     await sleep(1900);
     await move(p, dice.reduce(function (a, b) { return a + b; }, 0));
     G.view = { k: 'board', who: p.id }; showBoard(p); tourMusic(); changed();
@@ -920,11 +931,11 @@
     var res = await MG[g[0]]();
     stopMusic();
     if (res && res.rank) {
-      var gains = [5, 3, 1];
+      var x2 = G.round === MAXR && !G.quick, gains = x2 ? [10, 6, 2] : [5, 3, 1];
       // ex aequo : même place, donc même gain (3 premiers à égalité = 3 × 5)
       var place = function (id, i) { if (!res.val) return i; var v = res.val(id); return res.rank.filter(function (o) { return res.val(o) > v; }).length; };
       res.rank.forEach(function (id, i) { var gg = gains[place(id, i)]; if (gg) addCans(P(id), gg, g[1]); });
-      G.view = { k: 'results', title: g[1] + ' · résultats', rows: res.rank.map(function (id, i) { var gg = gains[place(id, i)]; return [id, res.label ? res.label(id) : '', gg ? '+' + gg + ' 🥫' : '']; }) };
+      G.view = { k: 'results', title: g[1] + ' · résultats' + (x2 ? ' · GAINS ×2' : ''), rows: res.rank.map(function (id, i) { var gg = gains[place(id, i)]; return [id, res.label ? res.label(id) : '', gg ? '+' + gg + ' 🥫' : '']; }) };
     } else if (res && res.rows) G.view = { k: 'results', title: g[1] + ' · résultats', rows: res.rows };
     changed(); sfx('podium');
     await sleep(5500);
