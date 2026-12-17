@@ -761,11 +761,11 @@
   /* ---------- cases mystère ---------- */
   /* Hortense écrit à Julien avant qu'il se transforme en canard */
   async function hortenseMsg(p) {
-    G.view = { k: 'card', icon: '📱', title: 'Nouveau message', sub: '<div style="display:inline-block;text-align:left;background:#F2EFE6;color:#07080F;border-radius:18px 18px 18px 4px;padding:.7em 1.1em;margin-top:.4em;font-size:1.25em;max-width:24em"><b style="color:#FF3E8A">Hortense 💦</b><br>Julien, pool party chez moi ce soir 🏊‍♀️ Ramène ta bouée canard 🦆</div>', dim: false }; changed();
+    G.view = { k: 'card', icon: '📱', title: 'Nouveau message', sub: '<div style="display:inline-block;text-align:left;background:#F2EFE6;color:#07080F;border-radius:18px 18px 18px 4px;padding:.7em 1.1em;margin-top:.4em;font-size:1.25em;max-width:24em"><b style="color:#FF3E8A">Hortense 💦</b><br>Tu me rejoins dans la piscine ? 🏊‍♀️</div>', dim: false }; changed();
     sfx('buzz');
-    if (G.claims[p.id]) await askT(p.id, { t: 'choice', title: '📱 Hortense 💦', sub: 'Julien, pool party chez moi ce soir 🏊‍♀️ Ramène ta bouée canard 🦆', opts: [['ok', 'J\'arrive 🦆', 0, 1]] }, 7000, 'ok');
-    else await sleep(4500);
-    await sleep(400);
+    // 3 s maximum : ensuite la scène démarre
+    if (G.claims[p.id]) await askT(p.id, { t: 'choice', title: '📱 Hortense 💦', sub: 'Tu me rejoins dans la piscine ? 🏊‍♀️', opts: [['ok', 'J\'arrive 🦆', 0, 1]] }, 3000, 'ok');
+    else await sleep(3000);
   }
   function myst3d(p, ev, other, part) {
     return new Promise(function (res) {
