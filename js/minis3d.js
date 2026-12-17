@@ -1219,6 +1219,13 @@
     for (var k = 0; k < 5; k++) { var b = add(new T.BoxGeometry(44, 0.6, 1.2), crowdM, 0, 0.3 + k * 0.6, -(5.2 + k * 1.1)); b.castShadow = false; }
     add(new T.BoxGeometry(44, 0.3, 7), toon(0x8C2030), 0, 3.6, -7.2).castShadow = false;
     var sign = S.label('🏇 HIPPODROME DE VINCENNES', { col: '#FFD36B', h: 0.55 }); sign.position.set(0, 4.3, -3.9);
+    /* dans les tribunes : Raphael et Ael qui se pèchent */
+    var kissers = [['Raphael', '#FF3E8A', 1.3, Math.PI / 2], ['Ael', '#FF9F43', 1.7, -Math.PI / 2]].map(function (q) { var a = S.actor({ id: '__k' + q[0], name: q[0], color: q[1] }, { tag: true }); a.ride = 1.2; a.put(q[2], -6.15, q[3]); a.face = q[3]; return a; });
+    var kissT = 0;
+    S.upd.push(function (dt, t) {
+      kissers.forEach(function (a, i) { var ud = a.m.userData; a.m.position.y = 1.2; ud.head.rotation.z = (i ? -1 : 1) * 0.25; ud.arm.rotation.x = -1.2; ud.armL.rotation.x = -1.2; ud.arm.rotation.z = 0.5; ud.armL.rotation.z = -0.5; a.m.rotation.z = (i ? -1 : 1) * Math.sin(t * 4) * 0.04; });
+      kissT -= dt; if (kissT <= 0) { kissT = 1.1; var l = S.label(['❤️', '💋', '❤️'][Math.floor(t) % 3], { h: 0.4, stroke: false }); l.position.set(1.5 + (Math.random() - 0.5) * 0.3, 2.9, -6.15); scene.add(l); var t0 = t; S.upd.push(function (d2, t2) { if (!l.parent) return; var k = t2 - t0; l.position.y = 2.9 + k * 0.5; l.material.opacity = Math.max(0, 1 - k / 1.6); if (k > 1.6) scene.remove(l); }); }
+    });
     [[-16, -9], [16, -9], [-16, 9], [16, 9]].forEach(function (q) { add(new T.CylinderGeometry(0.12, 0.15, 9, 8), toon(0x8C8FA3), q[0], 4.5, q[1]); add(new T.BoxGeometry(1.4, 0.7, 0.2), toon(0xFFFFFF, 0xFFFFE0, 1), q[0], 9, q[1]).lookAt(0, 0, 0); });
 
     /* les 5 Bilal (4 courent) */
