@@ -1607,8 +1607,11 @@
     var water = add(new T.PlaneGeometry(PW, PD), new T.MeshBasicMaterial({ map: waterT }), 0, 0.12, 0); water.rotation.x = -Math.PI / 2; water.castShadow = false;
     /* Hortense au milieu, sur sa bouée */
     var ring = add(new T.TorusGeometry(0.85, 0.28, 12, 28), toon(0xFFD36B), 0, 0.2, 0); ring.rotation.x = Math.PI / 2;
-    var hor = buildMii(T, grad, { skin: '#F3CDB3', hair: '#C98A4A', hs: 'long', mouth: 'smile', female: true, shirt: '#FF6FB1', pants: '#FF6FB1', lips: '#D94F78' });
+    var hor = buildMii(T, grad, { skin: '#F3CDB3', hair: '#3A2214', hs: 'long', mouth: 'smile', female: true, shirt: '#FF6FB1', pants: '#FF6FB1', lips: '#D94F78' });
     hor.position.set(0, -0.32, 0); hor.scale.setScalar(1.15); scene.add(hor);
+    /* son nom au-dessus d'elle */
+    var horTag = new T.Sprite(new T.SpriteMaterial({ map: ctex(512, 128, function (g, w, h) { g.fillStyle = 'rgba(7,8,15,0.72)'; g.beginPath(); g.roundRect ? g.roundRect(56, 22, w - 112, h - 44, 40) : g.rect(56, 22, w - 112, h - 44); g.fill(); g.font = '900 64px Bungee, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FF8CC4'; g.fillText('HORTENSE', w / 2, h / 2 + 3); }), transparent: true, depthTest: false }));
+    horTag.scale.set(2.6, 0.65, 1); horTag.position.set(0, 2.25, 0); horTag.renderOrder = 10; scene.add(horTag);
     var HR = 1.25;
     var splashes = []; for (var sp = 0; sp < 6; sp++) { var sm = new T.Mesh(new T.RingGeometry(0.35, 0.5, 28), basic(0xffffff, 0.7)); sm.rotation.x = -Math.PI / 2; sm.position.y = 0.15; sm.visible = false; scene.add(sm); splashes.push({ m: sm, t: -9 }); }
     function splash(x, z, t) { var s0 = splashes.shift(); s0.m.position.set(x, 0.15, z); s0.t = t; splashes.push(s0); }

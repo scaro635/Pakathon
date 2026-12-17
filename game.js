@@ -941,7 +941,7 @@
     pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
     raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
     unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
-    piscine: ['🚣', ['Chacun pilote sa barque avec le joystick de son téléphone.', 'FONCER : charge une barque pour la jeter à l\'eau.', 'Au bout de 45 s, Hortense fait des vagues. Le dernier à flot gagne.'], null]
+    piscine: ['🚣', ['Chacun pilote sa barque avec le joystick de son téléphone.', 'FONCER : charge une barque pour la jeter à l\'eau.', 'Au bout de 45 s, des vagues arrivent. Le dernier à flot gagne.'], null]
   };
   async function rulesIntro(g) {
     var R = RULES[g[0]]; if (!R) return;
