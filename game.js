@@ -29,7 +29,7 @@
   var GUEST_FACES = ['😎', '🤠', '👽', '🐸', '🦁', '🤡'];
   var TYPES = ['depart', 'bleu', 'bleu', 'rouge', 'bleu', 'surprise', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'surprise', 'bleu', 'rouge', 'bleu', 'surprise', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'rouge', 'surprise', 'bleu', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'rouge', 'surprise', 'bleu', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'surprise', 'rouge', 'bleu', 'bleu', 'bleu', 'epicerie', 'bleu', 'rouge', 'surprise', 'bleu', 'arrivee'];
   var SHOPS = { 9: { k: 'clichy', name: 'Épicerie de Clichy', price: 6 }, 18: { k: 'villiers', name: 'Épicerie Villiers', price: 8 }, 27: { k: 'viete', name: 'Épicerie Viète', price: 10 }, 36: { k: 'etoile', name: 'Épicerie Étoile', price: 12 }, 44: { k: 'luxe', name: 'Épicerie de luxe', price: 15 } };
-  var END = 49, HALF = 24, MAXR = 9, START_CANS = 10, PACKS = 3;
+  var END = 49, HALF = 24, MAXR = 9, START_CANS = 15, PACKS = 2;
   var HAPPY = Math.ceil(MAXR / 2); // happy hour : boissons à moitié prix pendant ce tour
   function price(k) { var d = DRINKS[k][2]; return G.round === HAPPY && !G.quick ? Math.ceil(d / 2) : d; }
   var DRINKS = { pinte: ['🍺 Double Pinte', 'tu lances 2 dés', 5], pastis: ['🥃 Pastis', 'tu choisis ton chiffre', 8], mojito: ['🍹 Mojito', 'tu échanges ta place', 12] };
@@ -456,7 +456,7 @@
       }).join('') + '</div>');
     },
     end: function (v) {
-      if (!v.win) return fullCard('<div style="font-size:4em">🌅</div><div class="h1" style="color:#FF4D5E">Tout le monde perd</div><div class="sub">9 tours et personne chez Dybala avec 3 packs.</div>' + (v.btn ? '<div style="margin-top:1em"><button class="btn y act" id="again">Rejouer</button></div>' : ''));
+      if (!v.win) return fullCard('<div style="font-size:4em">🌅</div><div class="h1" style="color:#FF4D5E">Tout le monde perd</div><div class="sub">9 tours et personne chez Dybala avec 2 packs.</div>' + (v.btn ? '<div style="margin-top:1em"><button class="btn y act" id="again">Rejouer</button></div>' : ''));
       var p = P(v.win);
       return '<div style="position:absolute;left:50%;top:1.2em;transform:translateX(-50%);text-align:center"><div class="pill" style="display:inline-block">Fin du Pakathon</div><div class="h1" style="color:#FFD36B;text-shadow:0 0 30px #FFD36B">' + esc(p.n).toUpperCase() + ' GAGNE !</div></div>' +
         '<div style="position:absolute;left:0;right:0;bottom:1em;display:flex;gap:.5em;justify-content:center;flex-wrap:wrap">' + v.rank.map(function (id, i) { var q = P(id); return '<div class="chip' + (i === 0 ? ' on' : '') + '"><b>' + (i + 1) + '</b>' + av(q) + esc(q.n) + ' · 📦 ' + q.packs + ' · 🥫 ' + q.cans + '</div>'; }).join('') +
@@ -493,7 +493,7 @@
       '<div><div class="h1" style="color:#FF3E8A;text-shadow:0 0 20px #FF3E8A">PAKATHON</div><div class="sub">' + (NET && room ? 'Scannez le QR code, ou tapez le code sur le site, puis choisissez votre perso.' : roomOK ? 'Ouvrez ce lien sur vos téléphones et touchez <b>« Ma manette »</b>, puis votre perso.' : 'Mode TV : tout se joue ici, les choix s\'affichent à droite.') + '</div></div>' +
       '<div class="slots">' + rosterAll().map(function (p) { var c = !!G.claims[p.id], off = !!(G.opts.off || {})[p.id]; return '<div class="slot act' + (c ? ' ph' : '') + (off ? ' off' : '') + '" data-pl="' + esc(p.id) + '" title="Toucher pour ajouter ou retirer">' + av(p) + '<b>' + esc(p.n) + '</b><span class="muted" style="font-size:.85em">' + (off ? '✖ absent' : c ? '📱 connecté' : '📺 sur la TV') + '</span></div>'; }).join('') + '</div>' +
       '<div class="muted" style="font-size:.85em;margin-top:-.4em">Touchez un perso pour le retirer de la partie (absent ce soir) · ' + l.length + ' joueurs</div>' +
-      '<div class="sub muted" style="font-size:1em">But : 3 packs pris dans les épiceries sur la route, puis arriver chez Dybala. 9 tours max : si personne n\'a gagné, tout le monde perd.' + (window.PAKA_V ? ' <span style="opacity:.5">· version ' + window.PAKA_V.replace(/^(..)(..)(..)(..)$/, '$2/$1 $3h$4') + '</span>' : '') + '</div>' +
+      '<div class="sub muted" style="font-size:1em">But : 2 packs pris dans les épiceries sur la route, puis arriver chez Dybala. 9 tours max : si personne n\'a gagné, tout le monde perd.' + (window.PAKA_V ? ' <span style="opacity:.5">· version ' + window.PAKA_V.replace(/^(..)(..)(..)(..)$/, '$2/$1 $3h$4') + '</span>' : '') + '</div>' +
       '<div style="display:flex;gap:.6em;flex-wrap:wrap;align-items:center"><button class="big act" id="go" style="font-size:1.6em">▶ Lancer la partie</button><button class="btn act" id="mm" style="font-size:1.15em">❔ Cases mystère</button></div></div>' +
       '<div style="display:flex;flex-direction:column;gap:.7em;overflow:auto">' + netBox() +
       '<div class="h2" style="font-size:1.3em">Mini-jeux de la roulette</div><div class="muted" style="font-size:.85em">▶ = partie rapide sur ce seul mini-jeu</div><div class="grid" style="grid-template-columns:1fr 1fr">' +
