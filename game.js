@@ -51,7 +51,7 @@
     pfut: ['Le son mystère', ['Ael doit écouter cette vidéo en fond, dans ses écouteurs, jusqu\'au bout.', 'Interdit de dire aux autres ce que c\'est.', 'Scanne le QR code (ou ouvre le lien) et lance-la.'], 'https://www.youtube.com/watch?v=BDCB732B9_M'],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
-  var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Piscine d\'Hortense'], ['galop', 'Galop 1']];
+  var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1']];
   var QUIZ = [
     ['Ta réaction aux blagues racistes', 'Elles peuvent te faire rire ou sourire.', 'Elles ne te font jamais ni rire ni sourire.'],
     ['Ton groupe de five', 'Que des blancs qui font bien les choses.', 'Il est constitué de plein de gens différents, des ish ish et des renois bien mafé bien thieb.'],
@@ -998,7 +998,7 @@
     var rank = r.alive.slice().concat(r.out.slice().reverse());
     ids().forEach(function (id) { if (rank.indexOf(id) < 0) rank.push(id); });
     var j = P('julien') ? 'julien' : null; if (!j) G.players.forEach(function (p) { if (p.n === 'Julien') j = p.id; });
-    if (j) addCans(P(j), 1, 'Piscine d\'Hortense (c\'est son histoire)');
+    if (j) addCans(P(j), 1, 'Pool party (c\'est son histoire)');
     return { rank: rank, val: function (id) { return r.alive.indexOf(id) >= 0 ? 1000 : r.out.indexOf(id); }, label: function (id) { return r.alive.indexOf(id) >= 0 ? (r.alive.length > 1 ? 'encore à flot' : 'dernier à flot') : 'à l\'eau'; } };
   };
   /* --- Ael Dingo --- */
@@ -1232,7 +1232,7 @@
     piscine: function (v) {
       var top = v.count ? '<div class="bun sh" style="position:absolute;left:0;right:0;top:38%;text-align:center;font-size:6em;color:#FFD36B">' + esc(v.count) + '</div>' : '';
       var sub = v.msg ? esc(v.msg) : v.wave ? 'Les vagues poussent tout le monde dehors !' : 'Charge les autres pour les jeter à l\'eau';
-      return hud('La Piscine d\'Hortense · ' + v.alive.length + ' barque' + (v.alive.length > 1 ? 's' : '') + (v.left ? ' · ' + (v.wave ? 'fin' : 'vagues') + ' dans ' + v.left + ' s' : ''), sub,
+      return hud('Pool party · ' + v.alive.length + ' barque' + (v.alive.length > 1 ? 's' : '') + (v.left ? ' · ' + (v.wave ? 'fin' : 'vagues') + ' dans ' + v.left + ' s' : ''), sub,
         top + hudBottom('<div class="rowc">' + G.players.map(function (p) { var ok = v.alive.indexOf(p.id) >= 0; return '<span style="opacity:' + (ok ? 1 : .3) + '">' + av(p) + '</span>'; }).join('') + '</div><div class="sub sh" style="font-size:.85em">' + (Object.keys(G.claims).length < G.players.length ? 'Les joueurs sans téléphone sont pilotés par la TV' : 'Pilote ta barque avec ton téléphone') + '</div>'));
     },
     schlass: function (v) {
