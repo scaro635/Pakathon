@@ -356,6 +356,7 @@
     ovEl.innerHTML = V(G.view);
     if (board && board.sync && MINI_K[G.view.k]) { try { board.sync(G.view); } catch (e) { console.error(e); } }
     if (G.view.k === 'lobby') bindLobby();
+    if (G.view.k === 'mystmenu') bindMystMenu();
     if (G.view.k === 'rules') { var rg = ovEl.querySelector('#rgo'); if (rg) rg.onclick = function () { if (rulesGo) rulesGo(); }; }
     // barre du haut
     topEl.innerHTML = G.phase === 'game' && !G.quick ? '<span class="pill">Tour ' + G.round + ' / ' + MAXR + '</span>' + (G.round === HAPPY ? '<span class="pill" style="color:#FFD36B">🍻 Happy hour · boissons −50 %</span>' : '') + (G.round === MAXR ? '<span class="pill" style="color:#FF4D5E">Dernier tour !</span>' : '') +
@@ -471,7 +472,8 @@
           '<div class="rowc" style="margin-top:.8em;gap:.6em">' + G.players.filter(function (p) { return G.claims[p.id]; }).map(function (p) { return '<span style="opacity:' + (v.ready.indexOf(p.id) >= 0 ? 1 : .3) + '">' + av(p) + '</span>'; }).join('') + '</div>' +
           '<div style="margin-top:.8em"><button class="btn act" id="rgo">▶ On y va' + timer(v) + '</button></div>'));
     },
-    lobby: function () { return lobbyHTML(); }
+    lobby: function () { return lobbyHTML(); },
+    mystmenu: function () { return mystMenuHTML(); }
   };
   ['dingo', 'schlass', 'quiz', 'unpop', 'cri', 'cook', 'pronos', 'piscine', 'galop'].forEach(function (k) { VIEWS[k] = function (v) { return MG_VIEWS[k](v); }; });
   VIEWS.duo = function (v) { return hud('<span style="color:' + (v.color || '#FFD36B') + '">' + v.title + '</span>', '', v.sub ? hudBottom('<div class="sub sh">' + v.sub + '</div>') : ''); };
@@ -493,7 +495,7 @@
       '<div class="slots">' + rosterAll().map(function (p) { var c = !!G.claims[p.id], off = !!(G.opts.off || {})[p.id]; return '<div class="slot act' + (c ? ' ph' : '') + (off ? ' off' : '') + '" data-pl="' + esc(p.id) + '" title="Toucher pour ajouter ou retirer">' + av(p) + '<b>' + esc(p.n) + '</b><span class="muted" style="font-size:.85em">' + (off ? '✖ absent' : c ? '📱 connecté' : '📺 sur la TV') + '</span></div>'; }).join('') + '</div>' +
       '<div class="muted" style="font-size:.85em;margin-top:-.4em">Touchez un perso pour le retirer de la partie (absent ce soir) · ' + l.length + ' joueurs</div>' +
       '<div class="sub muted" style="font-size:1em">But : 3 packs pris dans les épiceries sur la route, puis arriver chez Dybala. 12 tours max : si personne n\'a gagné, tout le monde perd.' + (window.PAKA_V ? ' <span style="opacity:.5">· version ' + window.PAKA_V.replace(/^(..)(..)(..)(..)$/, '$2/$1 $3h$4') + '</span>' : '') + '</div>' +
-      '<div><button class="big act" id="go" style="font-size:1.6em">▶ Lancer la partie</button></div></div>' +
+      '<div style="display:flex;gap:.6em;flex-wrap:wrap;align-items:center"><button class="big act" id="go" style="font-size:1.6em">▶ Lancer la partie</button><button class="btn act" id="mm" style="font-size:1.15em">❔ Cases mystère</button></div></div>' +
       '<div style="display:flex;flex-direction:column;gap:.7em;overflow:auto">' + netBox() +
       '<div class="h2" style="font-size:1.3em">Mini-jeux de la roulette</div><div class="muted" style="font-size:.85em">▶ = partie rapide sur ce seul mini-jeu</div><div class="grid" style="grid-template-columns:1fr 1fr">' +
       GAMES.map(function (g) { return '<div style="display:flex;gap:.4em"><div class="tog act' + (o.games[g[0]] ? ' on' : '') + '" data-g="' + g[0] + '" style="flex:1"><span class="box"></span>' + esc(g[1]) + '</div><button class="btn c act" data-play="' + g[0] + '" title="Partie rapide : seulement ce mini-jeu">▶</button></div>'; }).join('') +
@@ -508,6 +510,7 @@
   }
   function bindLobby() {
     var q = function (s) { return ovEl.querySelector(s); };
+    q('#mm').onclick = function () { G.view = { k: 'mystmenu' }; changed(); };
     q('#go').onclick = function () { if (lobbyPlayers().length < 2) { toast('Il faut au moins 2 joueurs'); return; } startGame(); };
     ovEl.querySelectorAll('[data-pl]').forEach(function (e) {
       e.onclick = function () { var id = e.getAttribute('data-pl'), off = G.opts.off = G.opts.off || {};
@@ -552,6 +555,43 @@
   }
 
   // partie rapide : un seul mini-jeu, puis retour à la salle d'attente
+  /* ---------- écran « Cases mystère » : voir chaque scénario, depuis la salle d'attente ---------- */
+  var MYST_NAMES = { charles: 'Charles Traiteur', perruque: 'Mets une perruque', afida: 'Le taxi d\'Alicante', djschneck: 'DJ Schneck', tour: 'Ish ish', police: 'Contrôle de police',
+    chienfou: 'Chien fou', top100: 'Top 100 PH', sanglier: 'Le serpent sanglier', youssef: 'Youssef', pona: 'Pona Nini', baby: 'Alexia',
+    boubou: 'Le boubou magique', check: 'Check humide', tentatrices: 'Le bisou de Ruben', ronfle: 'Les bruits de bouche', traquenard: 'Tournage traquenard', pool: 'La pool party',
+    cloche: 'La cloche', pfut: 'Subathon', banc: 'Le réveil à Barcelone' };
+  var DUO_NAMES = ['💆 Le salon de massage', '💸 Le prêt éternel', '⚽ Pas de passe', '🌴 Juan-les-Pins', '🦆 Le 2v2', '🐇 Un lapin !', '🥊 Le combat des darons'];
+  function mystMenuHTML() {
+    var KIND = [['bonus', '🎁 Bonus', '#7BE36B'], ['defi', '🎯 Défi', '#FFD36B'], ['malus', '💀 Malus', '#FF4D5E']];
+    var cards = ROSTER.map(function (r) { var d = MYST[r[0]] || {}, p = { id: r[0], n: r[0], c: r[1] };
+      return '<div class="slot" style="align-items:stretch;text-align:left;gap:.45em"><div style="display:flex;align-items:center;gap:.6em">' + av(p) + '<b style="font-size:1.2em">' + esc(r[0]) + '</b></div>' +
+        KIND.map(function (k) { var ev = d[k[0]]; return ev ? '<button class="btn act" data-mv="' + r[0] + '|' + ev + '" style="text-align:left"><span style="color:' + k[2] + '">' + k[1] + '</span> · ' + esc(MYST_NAMES[ev] || ev) + '</button>' : ''; }).join('') + '</div>'; }).join('');
+    var duos = DUOS.map(function (d, i) { return '<button class="btn act" data-dv="' + i + '" style="text-align:left;font-size:.74em;padding:.22em .5em;line-height:1.15">' + esc(DUO_NAMES[i] || '') + ' <span class="muted">· ' + esc(d.a) + ' + ' + esc(d.b) + '</span></button>'; }).join('') +
+      '<button class="btn act" data-ed="1" style="text-align:left;font-size:.74em;padding:.22em .5em;line-height:1.15">🍑 Eden · 3 queues <span class="muted">· 3 joueurs sur la même case</span></button>';
+    return '<div class="lobby" style="grid-template-columns:1fr;overflow:auto;align-content:start">' +
+      '<div style="display:flex;align-items:center;gap:1em"><button class="btn act" id="mmBack">← Retour</button><div class="h1" style="font-size:2.2em;color:#FFD36B">❔ Cases mystère</div><div class="muted">Touchez un scénario pour le voir. Rien ne compte : on revient ici après.</div></div>' +
+      '<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:.8em">' + cards +
+      '<div class="slot" style="align-items:stretch;text-align:left;gap:.3em"><b style="font-size:1em">👥 Cases à deux (et à trois)</b>' + duos + '</div></div></div>';
+  }
+  function bindMystMenu() {
+    var b = ovEl.querySelector('#mmBack'); if (b) b.onclick = function () { G.view = { k: 'lobby' }; changed(); };
+    ovEl.querySelectorAll('[data-mv]').forEach(function (e) { e.onclick = function () { var v = e.getAttribute('data-mv').split('|'); previewMyst('m', v[0], v[1]); }; });
+    ovEl.querySelectorAll('[data-dv]').forEach(function (e) { e.onclick = function () { previewMyst('d', +e.getAttribute('data-dv')); }; });
+    ovEl.querySelectorAll('[data-ed]').forEach(function (e) { e.onclick = function () { previewMyst('e'); }; });
+  }
+  async function previewMyst(kind, a, ev) {
+    if (G.phase !== 'lobby') return;
+    if (window.PakaSFX) window.PakaSFX.unlock();
+    G.players = rosterAll().filter(function (q) { return !q.guest; }).map(function (q) { return Object.assign(q, { cans: START_CANS, packs: 0, pos: 15, cheat: false }); });
+    G.phase = 'game'; G.round = 1; G.quick = true; stopMusic(); clear3d();
+    try {
+      if (kind === 'm') await mystEvent(P(a), ev);
+      else if (kind === 'd') { var d = DUOS[a]; await d.run(P(d.a), P(d.b)); await sleep(1500); }
+      else { G.edenR = null; await edenCheck(G.players[0]); }
+    } catch (e) { console.error(e); }
+    restart(); G.view = { k: 'mystmenu' }; changed();
+  }
+
   async function quickGame(g) {
     if (G.phase !== 'lobby') return;
     if (window.PakaSFX) window.PakaSFX.unlock();
@@ -818,6 +858,9 @@
     var kinds = ['bonus', 'malus', 'defi'].filter(function (k) { return deck[k]; }), NAMES = { bonus: 'Bonus', malus: 'Malus', defi: 'Défi' }, kind = rnd(kinds.length);
     await spin('Case mystère de ' + p.n, kinds.map(function (k) { return NAMES[k]; }), kind);
     var ev = deck[kinds[kind]];
+    await mystEvent(p, ev);
+  }
+  async function mystEvent(p, ev) {
     G.view = { k: 'none' }; changed();
     var others = G.players.filter(function (q) { return q.id !== p.id; });
     switch (ev) {
