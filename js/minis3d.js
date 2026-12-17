@@ -1114,27 +1114,54 @@
         else { zz.visible = false; A.m.rotation.z = 0; }
         crack.forEach(function (c, i) { if (c.m.visible && !c.tgt) return; c.m.rotation.z = c.m.visible ? Math.sin(t * 2.2 + i) * 0.08 : 0; });
       });
-      at(0, function () { clearAll(); stand(A); sleeping = false; beat = false; A.ride = 0; A.m.rotation.x = 0; A.m.rotation.z = 0; A.put(0, 0.6, 0.3); crack.forEach(function (c) { c.m.visible = false; }); black.visible = false; lookAt(S, 0.6, 2.2, 5.6, 0, 1.0, 0.2); });
+      /* l'appart à Barcelone, avec tout le monde */
+      var AX = -22;
+      S.plane(10, 8, toon(0xB98A5E), AX, 0.02, -0.5, -Math.PI / 2).receiveShadow = true;
+      add(new T.BoxGeometry(10, 3.4, 0.2), toon(0xE8DCC8), AX, 1.7, -3.6); add(new T.BoxGeometry(0.2, 3.4, 7), toon(0xDCCFB8), AX - 5, 1.7, -0.5);
+      var door = add(new T.BoxGeometry(1.0, 2.1, 0.08), toon(0x7A4A2A), AX + 3.4, 1.05, -3.48);
+      var sofa = new T.Group(); sofa.position.set(AX - 2.2, 0, -2.4); scene.add(sofa);
+      add(new T.BoxGeometry(2.6, 0.45, 0.9), toon(0x4A5A8A), 0, 0.3, 0, sofa); add(new T.BoxGeometry(2.6, 0.6, 0.25), toon(0x3E4E7A), 0, 0.75, -0.35, sofa);
+      add(new T.BoxGeometry(1.2, 0.08, 0.7), toon(0x6B4A2E), AX - 2.2, 0.45, -1.1); [[-0.5, -0.3], [0.5, -0.3], [-0.5, 0.3], [0.5, 0.3]].forEach(function (q) { add(new T.BoxGeometry(0.06, 0.42, 0.06), toon(0x6B4A2E), AX - 2.2 + q[0], 0.21, -1.1 + q[1]); });
+      [0, 1, 2].forEach(function (k) { add(new T.CylinderGeometry(0.06, 0.06, 0.24, 8), toon([0x2ECC71, 0xD8213B, 0xF2C230][k]), AX - 2.5 + k * 0.3, 0.6, -1.1); });
+      var apL = S.label('📍 BARCELONE · l\'appart', { col: '#FFD36B', h: 0.42 }); apL.position.set(AX, 3.0, -2.4);
+      var FR = [['Raphael', '#FF3E8A'], ['Bilal', '#2ECC71'], ['Julien', '#4DA3FF'], ['Lancelot', '#FFD36B'], ['Oscar', '#A8ABC4'], ['Yohan', '#3EE6E0']];
+      var FP = [[-3.0, -2.2], [-2.2, -2.2], [-1.4, -2.2], [0.2, -1.6], [1.2, -1.0], [-0.6, -0.4]];
+      var fr = FR.map(function (f, i) { var a = S.actor({ id: '__f' + f[0], name: f[0], color: f[1] }); a.put(AX + FP[i][0], FP[i][1], 0); return a; });
+      /* le taxi en bas de l'immeuble */
+      var taxi = new T.Group(); scene.add(taxi);
+      add(new T.BoxGeometry(2.2, 0.55, 1.05), toon(0xF2EFE6), 0, 0.5, 0, taxi); add(new T.BoxGeometry(1.25, 0.45, 0.98), toon(0xF2EFE6), -0.1, 0.98, 0, taxi);
+      add(new T.BoxGeometry(2.21, 0.1, 1.06), toon(0xFFD36B), 0, 0.55, 0, taxi);
+      [-0.4, 0.25].forEach(function (x) { S.plane(0.5, 0.32, toon(0x1F2850, 0x3A4A7A, 0.4), x - 0.1, 0.98, 0.5, 0, taxi); });
+      [[-0.7, 0.52], [0.7, 0.52], [-0.7, -0.52], [0.7, -0.52]].forEach(function (q) { var wh = add(new T.CylinderGeometry(0.22, 0.22, 0.14, 14), toon(0x111116), q[0], 0.22, q[1], taxi); wh.rotation.x = Math.PI / 2; });
+      var tsign = S.label('TAXI', { col: '#111', bg: '#FFD36B', h: 0.22, par: taxi }); tsign.position.set(-0.1, 1.38, 0);
+      var drive = false, TX = 2.4;
+      S.upd.push(function (dt) { if (drive) TX += dt * 4.5; taxi.position.set(TX, 0, 1.4); });
+      at(0, function () { clearAll(); stand(A); sleeping = false; beat = false; drive = false; TX = 2.4; A.ride = 0; A.m.rotation.x = 0; A.m.rotation.z = 0; A.m.visible = true; A.speed = 1.6;
+        A.put(AX + 0.6, -0.2, 0.2); fr.forEach(function (f, i) { stand(f); f.m.visible = true; f.put(AX + FP[i][0], FP[i][1], faceTo(AX + FP[i][0], FP[i][1], AX + 0.6, -0.2)); if (i < 3) f.ride = 0.1; });
+        crack.forEach(function (c) { c.m.visible = false; }); black.visible = false; lookAt(S, AX + 0.4, 2.7, 5.4, AX, 1.0, -1.0); });
       /* Barcelone : palmiers et panneau */
       var bcn = S.label('📍 BARCELONE', { col: '#FFD36B', h: 0.5 }); bcn.position.set(0, 2.75, -1.5);
       [[-3.4, -1.6], [3.4, -1.4]].forEach(function (q) { add(new T.CylinderGeometry(0.1, 0.14, 2.6, 8), toon(0x8A6A44), q[0], 1.3, q[1]); for (var f = 0; f < 6; f++) { var lf = add(new T.BoxGeometry(1.1, 0.04, 0.26), toon(0x3E9B4A), q[0], 2.6, q[1]); lf.rotation.y = f / 6 * Math.PI * 2; lf.rotation.z = -0.35; lf.geometry.translate(0.5, 0, 0); } });
       var beat = false, pows = 0;
       S.upd.push(function (dt, t) { if (!beat) return; crack.forEach(function (c, i) { var u = c.m.userData; u.arm.rotation.z = -1.4 + Math.sin(t * 16 + i * 2) * 0.9; u.arm.rotation.x = -1.0; }); A.m.rotation.z = Math.sin(t * 22) * 0.12; });
       function pow(d) { at(d, function () { var l = S.label(['POW !', 'BAM !', 'PAF !', '💥'][pows++ % 4], { col: '#FF4D5E', h: 0.42 }); l.position.set(PX + (Math.random() - 0.5) * 1.2, 1.6 + Math.random() * 0.6, 0.5); l.life = 0.8; l.pop = 0; bubbles.push(l); ev('boom'); }); }
-      at(0.8, function () { say(A, 'NIQUEZ VOS MÈRES, JE ME TAILLE 🖕', 2.4, '#C0306A'); xpose(A, 'shock'); ev('shout'); });
-      at(3.0, function () { stand(A); A.speed = 1.6; A.go(1.6, 1.2, 0.3); });
-      at(4.2, function () { say(A, 'Juste 5 minutes… 🥱', 1.4); });
-      at(5.2, function () { stand(A); sleepY = 0.28; sleeping = true; ev('sad'); });
-      at(7.0, function () { black.visible = true; black.position.set(S.cam.position.x * 0.5, 1.4, 2.5); ev('whoosh'); });
-      at(8.2, function () { black.visible = false; lookAt(S, PX + 0.5, 2.1, 5.4, PX, 0.8, -0.2); sleepY = 0.82; A.put(PX + 0.1, -0.1, 0);
+      at(1.0, function () { xpose(A, 'punch'); say(A, 'TOI TA MÈRE 🖕', 2.0, '#C0306A'); ev('shout'); fr.forEach(function (f) { xpose(f, 'shock'); }); });
+      at(3.0, function () { stand(A); A.go(AX + 3.4, -3.0); });
+      at(4.4, function () { A.m.visible = false; ev('door'); });
+      at(4.9, function () { lookAt(S, 0.6, 2.2, 5.6, 0.6, 1.0, 0.6); A.m.visible = true; A.put(-2.6, -0.6, Math.PI / 2); A.speed = 1.8; A.go(TX - 0.2, 0.7); });
+      at(5.6, function () { say(A, 'TAXI ! 🚕', 1.2); ev('honk'); });
+      at(7.4, function () { A.m.visible = false; ev('door'); var l = S.label('Juste 5 minutes… 🥱', { bg: '#F2EFE6', col: '#07080F', h: 0.3, stroke: false }); l.position.set(TX, 2.1, 1.4); l.life = 1.6; bubbles.push(l); });
+      at(8.6, function () { drive = true; ev('engine'); var z = S.label('Z z z', { col: '#B98CFF', h: 0.32, stroke: false }); z.position.set(TX + 0.3, 1.9, 1.4); z.life = 1.4; bubbles.push(z); });
+      at(9.6, function () { black.visible = true; black.position.set(S.cam.position.x * 0.5, 1.4, 2.5); ev('whoosh'); });
+      at(10.8, function () { black.visible = false; lookAt(S, PX + 0.5, 2.1, 5.4, PX, 0.8, -0.2); A.m.visible = true; sleepY = 0.82; sleeping = true; A.put(PX + 0.1, -0.1, 0);
         crack.forEach(function (c, i) { c.m.visible = true; c.put(CP[i][0], CP[i][1], faceTo(CP[i][0], CP[i][1], PX, -0.2)); }); });
-      at(9.0, function () { say(crack[0], '¡Escúchame, cabrón! 🪙', 1.8); });
-      at(10.6, function () { sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.position.y = 0; A.put(PX, 0.35, 0); xpose(A, 'shock'); say(A, '…OÙ JE SUIS ??', 1.4, '#C0306A'); ev('shout'); });
-      at(12.0, function () { stand(A); crack.forEach(function (c, i) { c.speed = 2.4; c.go(PX + [-0.6, 0.6, 0][i], [0.5, 0.5, -0.2][i]); }); });
-      at(12.8, function () { beat = true; A.pose = 'sad'; stars(A, 3.4); }); pow(12.9); pow(13.4); pow(13.9); pow(14.4); pow(14.9); pow(15.4);
-      at(16.0, function () { beat = false; A.m.rotation.z = 0; say(crack[1], 'Merci pour la thune 💸', 1.8); crack.forEach(function (c, i) { can(A, c, i * 0.3); }); });
-      at(17.6, function () { big('−6 CASES · −3 🥫', '#FF4D5E', 2.4, 99, 0, true); ev('malus'); crack.forEach(function (c, i) { c.speed = 2.0; c.go(PX + 5 + i, 1.5); }); });
-      at(20.0, function () { ev('end'); if (opt.demo) S.replay(); });
+      at(11.6, function () { say(crack[0], '¡Escúchame, cabrón! 🪙', 1.8); });
+      at(13.2, function () { sleeping = false; A.ride = 0; A.m.rotation.x = 0; A.m.position.y = 0; A.put(PX, 0.35, 0); xpose(A, 'shock'); say(A, '…OÙ JE SUIS ??', 1.4, '#C0306A'); ev('shout'); });
+      at(14.6, function () { stand(A); crack.forEach(function (c, i) { c.speed = 2.4; c.go(PX + [-0.6, 0.6, 0][i], [0.5, 0.5, -0.2][i]); }); });
+      at(15.4, function () { beat = true; A.pose = 'sad'; stars(A, 3.4); }); pow(15.5); pow(16.0); pow(16.5); pow(17.0); pow(17.5); pow(18.0);
+      at(18.6, function () { beat = false; A.m.rotation.z = 0; say(crack[1], 'Merci pour la thune 💸', 1.8); crack.forEach(function (c, i) { can(A, c, i * 0.3); }); });
+      at(20.2, function () { big('−6 CASES · −3 🥫', '#FF4D5E', 2.4, 99, 0, true); ev('malus'); crack.forEach(function (c, i) { c.speed = 2.0; c.go(PX + 5 + i, 1.5); }); });
+      at(22.6, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
     /* ---------- Raphael : sortie de boîte à Alicante, il donne tout à Afida et Turner pour leur taxi ---------- */
