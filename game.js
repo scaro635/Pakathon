@@ -792,7 +792,7 @@
     var pl = ps.length > 1;
     G.view = { k: 'card', icon: '⏪', title: names(ps) + (pl ? ' reculent' : ' recule') + ' de ' + n + ' cases', color: '#FF4D5E', dim: true,
       sub: esc(why) + (cans ? '<br><b>' + (pl ? 'Chacun ' : '') + '−' + cans + ' 🥫</b>' : '') + '<br>' + ps.map(function (q) { return esc(q.n) + ' → case ' + q.pos; }).join(' · ') };
-    changed(); clip('recul', 1.1); // le son du recul (1 s)
+    changed(); clip('recul', 1.1); // le son du recul (2 s)
     if (cans) ps.forEach(function (q) { addCans(q, -cans, why, false, true); }); // pas de son négatif par-dessus le son du recul
     await sleep(3200);
   }
