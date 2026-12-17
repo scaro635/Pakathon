@@ -36,7 +36,7 @@
   var MYST = {
     Raphael: { bonus: 'charles', defi: 'perruque', malus: 'afida' },
     Bilal: { bonus: 'djschneck', defi: 'tour', malus: 'police' },
-    Lancelot: { bonus: 'chienfou', defi: 'top100', malus: 'fomo' },
+    Lancelot: { bonus: 'chienfou', defi: 'top100', malus: 'sanglier' },
     Yohan: { bonus: 'youssef', defi: 'pona', malus: 'baby' },
     Oscar: { bonus: 'boubou', defi: 'check', malus: 'tentatrices' },
     Julien: { bonus: 'ronfle', defi: 'traquenard', malus: 'pool' },
@@ -856,6 +856,14 @@
         var tq = P(tid) || rich; await myst3d(p, ev, tq); await gainFx(p, 5, 'Chien fou a croqué ' + tq.n, tq); break;
       }
       case 'fomo': await myst3d(p, ev); await backFx([p], 6, 'FOMO', 1); break;
+      case 'sanglier': {
+        /* de nuit en forêt, Lancelot percute le serpent sanglier (vue depuis la banquette arrière) */
+        var dnS, dPS = new Promise(function (r) { dnS = guard(r); }); needMusic('sanglier');
+        stopMusic(); G.view = { k: 'duo', title: '🐗 Le serpent sanglier', sub: '', color: '#7BE36B' };
+        mount3d({ mode: 'mini', kind: 'duo', duo: 'sg', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnS(); else if (e === 'hit') music('sanglier', true, 1.8); else if (e !== 'ready') sfx(e); } });
+        changed(); wait(30000, function () { dnS(); });
+        await dPS; stopMusic(); await backFx([p], 6, 'Le serpent sanglier', 3); break;
+      }
       case 'youssef': await myst3d(p, ev); await gainFx(p, 5, 'Youssef'); break;
       case 'baby': await myst3d(p, ev); await backFx([p], 6, 'Sa baby est partie', 1); break;
       case 'boubou': await myst3d(p, ev); await gainFx(p, 5, 'Le boubou magique'); break;

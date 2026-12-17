@@ -1177,6 +1177,82 @@
       at(18.8, function () { ev('end'); if (opt.demo) S.replay(); });
     }
 
+    /* ---------- Lancelot : la nuit en forêt, il percute le serpent sanglier (vue depuis la banquette arrière) ---------- */
+    if (kind === 'sg') {
+      A = S.actor(A0);
+      scene.background = new T.Color(0x04070A); scene.fog = new T.Fog(0x04070A, 5, 30);
+      S.lights({ hemi: 0.75, sunI: 0.25, sky: 0x8A9AD0, ground: 0x203020 });
+      S.plane(80, 120, toon(0x0F1E14), 0, 0, -30, -Math.PI / 2);
+      S.plane(4.4, 120, toon(0x2A2C33), 0, 0.01, -30, -Math.PI / 2);
+      /* phares */
+      var hl = new T.SpotLight(0xFFF0C0, 2.6, 34, 0.42, 0.55, 1.2); hl.position.set(0, 0.9, -1.8); hl.target.position.set(0, 0, -16); scene.add(hl); scene.add(hl.target);
+      var dashL = new T.PointLight(0x5A7BFF, 0.5, 3); dashL.position.set(-0.3, 1.0, -0.8); scene.add(dashL);
+      /* le décor défile : arbres et pointillés */
+      var world = new T.Group(); scene.add(world);
+      var pines = [];
+      for (var i = 0; i < 26; i++) { var pg = new T.Group(), s2 = 0.9 + (i * 37 % 10) / 14;
+        add(new T.CylinderGeometry(0.12, 0.16, 0.9, 6), toon(0x3A2A1C), 0, 0.45, 0, pg);
+        add(new T.ConeGeometry(0.9, 1.8, 8), toon(0x183A24), 0, 1.5, 0, pg); add(new T.ConeGeometry(0.7, 1.4, 8), toon(0x1E4A2C), 0, 2.3, 0, pg);
+        pg.scale.setScalar(s2); pg.position.set((i % 2 ? 1 : -1) * (3.2 + (i * 53 % 7) * 0.5), 0, -i * 2.4); world.add(pg); pines.push(pg); }
+      var dashes = []; for (var k = 0; k < 14; k++) { var dm = add(new T.BoxGeometry(0.12, 0.02, 1.2), toon(0xE8E2C8), 0, 0.03, -k * 3, world); dashes.push(dm); }
+      /* la voiture, vue de l'intérieur */
+      var car = new T.Group(); scene.add(car);
+      var dark = toon(0x16171E), red = toon(0x8E1F2A);
+      add(new T.BoxGeometry(2.1, 0.38, 0.55), dark, 0, 0.86, -1.05, car);
+      add(new T.BoxGeometry(2.1, 0.12, 1.5), red, 0, 0.8, -2.0, car);
+      [-1, 1].forEach(function (sx) {
+        add(new T.BoxGeometry(0.12, 0.6, 3.0), red, sx * 1.05, 0.72, 0.1, car);
+        var pil = add(new T.BoxGeometry(0.08, 0.95, 0.08), dark, sx * 0.98, 1.4, -1.15, car); pil.rotation.x = -0.45;
+        add(new T.BoxGeometry(0.7, 0.55, 0.16), toon(0x3A3B4A), sx * 0.42, 0.75, 0.32, car); });
+      add(new T.BoxGeometry(2.1, 0.06, 2.8), dark, 0, 1.86, 0.1, car);
+      var wheel = add(new T.TorusGeometry(0.2, 0.035, 8, 22), toon(0x0C0C10), -0.42, 1.1, -0.72, car); wheel.rotation.x = -0.35;
+      var radio = S.label('📻 22:47', { col: '#7FB8FF', h: 0.08, stroke: false, par: car }); radio.position.set(0.1, 1.07, -0.8);
+      /* le serpent sanglier : tête de sanglier, corps de serpent */
+      var beast = new T.Group(); scene.add(beast);
+      var fur = toon(0x5A3A22), scal = toon(0x3E5A2A), segs = [];
+      var head = new T.Group(); beast.add(head);
+      add(new T.SphereGeometry(0.55, 14, 12), fur, 0, 0.62, 0, head).scale.set(1, 0.9, 1.2);
+      var sn = add(new T.CylinderGeometry(0.24, 0.3, 0.34, 12), toon(0xC98A7A), 0, 0.5, 0.62, head); sn.rotation.x = Math.PI / 2;
+      [-0.1, 0.1].forEach(function (x) { add(new T.SphereGeometry(0.05, 6, 6), toon(0x2A1010), x, 0.52, 0.8, head); });
+      [-0.24, 0.24].forEach(function (x) { var tu = add(new T.ConeGeometry(0.06, 0.34, 8), toon(0xF2EFE6), x, 0.5, 0.62, head); tu.rotation.set(-0.4, 0, x > 0 ? -0.5 : 0.5); tu.position.y = 0.62; });
+      [-0.3, 0.3].forEach(function (x) { var ea = add(new T.ConeGeometry(0.14, 0.3, 6), fur, x, 1.08, -0.1, head); ea.rotation.z = x > 0 ? -0.4 : 0.4; });
+      [-0.2, 0.2].forEach(function (x) { add(new T.SphereGeometry(0.08, 8, 6), toon(0xFF3A2A, 0xFF2A1A, 1), x, 0.82, 0.45, head); });
+      for (var j = 0; j < 10; j++) { var sg2 = add(new T.SphereGeometry(0.42 - j * 0.03, 12, 10), j % 2 ? scal : toon(0x4E6E30), 0, 0.4, 0, beast); segs.push(sg2); }
+      var crack = S.label('💥', { h: 0.3, stroke: false, depthTest: false }); crack.position.set(0.6, 1.4, -1.25); crack.visible = false; car.add(crack);
+      /* dans cette scène, les textes sont des panneaux plats tournés vers la caméra */
+      function flat(txt, col, h, x, y, z, dur) { var sp = S.label(txt, { col: col, h: h, depthTest: false }); scene.remove(sp);
+        var m = new T.Mesh(new T.PlaneGeometry(sp.scale.x, sp.scale.y), new T.MeshBasicMaterial({ map: sp.material.map, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+        m.renderOrder = 12; m.position.set(x, y, z); m.lookAt(S.cam.position); scene.add(m); m.life = dur; m.pop = 0; bubbles.push(m); return m; }
+      function line(txt, dur, col) { bubbles.forEach(function (q) { if (q.isLine) q.life = 0; }); var b = flat(txt, col || '#F2EFE6', 0.3, 0, 1.6, -3.4, dur); b.isLine = true; return b; }
+      var V = 0, BZ = -40, BX = 0, hit = false, shake = 0, flyT = -1;
+      S.upd.push(function (dt, t) {
+        pines.forEach(function (p) { p.position.z += V * dt; if (p.position.z > 3) p.position.z -= 62; });
+        dashes.forEach(function (d) { d.position.z += V * dt; if (d.position.z > 3) d.position.z -= 42; });
+        if (!hit) BZ += V * dt;
+        var ud = A.m.userData; ud.arm.rotation.x = ud.armL.rotation.x = -1.35; ud.arm.rotation.z = -0.25; ud.armL.rotation.z = 0.25;
+        A.m.rotation.z = shake > 0 ? Math.sin(t * 40) * 0.08 * shake : 0;
+        if (shake > 0) { shake = Math.max(0, shake - dt * 0.9); car.position.set(Math.sin(t * 47) * 0.05 * shake, Math.sin(t * 61) * 0.04 * shake, 0); } else car.position.set(0, 0, 0);
+        wheel.rotation.z = Math.sin(t * 1.3) * 0.1 + (hit ? Math.sin(t * 30) * 0.4 * shake : 0);
+        /* il ondule et traverse la route */
+        head.position.set(BX, 0, BZ); head.rotation.y = flyT >= 0 ? 0 : 0.3 * Math.sin(t * 3);
+        segs.forEach(function (s, j) { s.position.set(BX + 0.5 * (j + 1) * 0.45 + Math.sin(t * 5 - j * 0.7) * 0.35, 0.32 + Math.max(0, 0.1 - j * 0.01), BZ - 0.35 - j * 0.42); });
+        if (flyT >= 0) { flyT += dt; var q = flyT; beast.position.set(-q * 2.2, Math.max(0, 4.5 * q - 6 * q * q), -q * 5); beast.rotation.set(-q * 3, q * 2, q * 4); }
+      });
+      at(0, function () { clearAll(); stand(A); V = 9; BZ = -60; BX = 0; hit = false; shake = 0; flyT = -1; beast.position.set(0, 0, 0); beast.rotation.set(0, 0, 0); crack.visible = false; beast.visible = false;
+        A.put(-0.42, 0.05, Math.PI); A.ride = 0.12; A.m.userData.legs.forEach(function (l) { l.rotation.x = -1.45; }); A.speed = 0; ev('engine');
+        flat('🌲 La forêt, de nuit…', '#B8D0FF', 0.45, 0, 1.7, -3.6, 2.4); if (A.tag) A.tag.visible = false; });
+      at(2.6, function () { line('« Petite route tranquille 🎶 »', 2.2); });
+      at(4.4, function () { beast.visible = true; BZ = -29.4; BX = 0.2; });
+      at(6.0, function () { line('« C\'EST QUOI ÇA ?! 😱 »', 1.6, '#FF8C96'); });
+      at(7.6, function () { hit = true; V = 0; shake = 1.4; crack.visible = true; flyT = 0; ev('boom'); ev('hit');
+        flat('BAM !', '#FF4D5E', 0.6, 0, 1.7, -3.4, 1.2); });
+      at(9.6, function () { flyT = -1; beast.position.set(0, 0, 0); beast.rotation.set(0, 0, Math.PI / 2); BZ = -6; BX = 0.6; head.rotation.y = 0.6;
+        flat('🐗🐍 LE SERPENT SANGLIER', '#FFD36B', 0.32, 0.5, 1.2, -5.5, 2.6); });
+      at(10.4, function () { line('« J\'ai tapé quoi là… 😳 »', 2.2); });
+      at(12.8, function () { flat('−6 CASES · −3 🥫', '#FF4D5E', 0.5, 0, 1.7, -3.4, 99); ev('malus'); });
+      at(15.0, function () { ev('end'); if (opt.demo) S.replay(); });
+    }
+
     /* ---------- Ael : la cloche à capotes ---------- */
     if (kind === 'cl') {
       street(); tile(-1.6, 0.6, 0xFF9F43, ''); people();
@@ -1220,7 +1296,7 @@
     S.demoPick = function () { if (!S.alive) return; demoN++; var r = demoN % 3 === 1 ? { a: 'p', b: 'p' } : { a: 'pfc'[demoN % 3], b: 'pfc'[(demoN + 2) % 3] }; r.r = 'demo' + demoN; reveal(r); };
     S.replay = function () { setTimeout(function () { if (!S.alive) return; reset(); }, 400); };
     S.upd.push(function (dt) { fire(dt); });
-    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], af: [0, 2.2, 6.2, 0, 1.0, -0.6], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 3.0, 6.4, 0, 0.8, -0.8] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
+    if (kind !== 'oj') { var cp = { ry: [0, 2.0, 5.6, 0, 1.0, 0], yb: [0, 2.0, 5.6, 0, 1.0, 0], ba: [0, 1.9, 5.4, 0, 1.0, 0], ao: [0.8, 2.5, 7.0, 0.9, 1.0, -0.8], ed: [1.2, 2.6, 7.6, 1.3, 1.2, -0.8], lr: [0.8, 2.6, 7.4, 1.0, 1.2, -0.8], cl: [-1.6, 2.2, 6.4, -1.2, 1.3, 0.2], af: [0, 2.2, 6.2, 0, 1.0, -0.6], sl: [0.6, 2.2, 5.6, 0, 1.0, 0.2], dj: [0.2, 2.3, 6.0, -0.4, 1.1, 0.8], jl: [0, 3.0, 6.4, 0, 0.8, -0.8], sg: [0.3, 1.72, 2.3, -0.1, 1.15, -10] }[kind]; lookAt(S, cp[0], cp[1], cp[2], cp[3], cp[4], cp[5]); }
     S.start();
     return {
       sync: function (v) {
