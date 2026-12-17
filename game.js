@@ -29,7 +29,7 @@
   var GUEST_FACES = ['😎', '🤠', '👽', '🐸', '🦁', '🤡'];
   var TYPES = ['depart', 'bleu', 'bleu', 'rouge', 'bleu', 'surprise', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'surprise', 'bleu', 'rouge', 'bleu', 'surprise', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'rouge', 'surprise', 'bleu', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'rouge', 'surprise', 'bleu', 'bleu', 'rouge', 'bleu', 'epicerie', 'bleu', 'bleu', 'surprise', 'rouge', 'bleu', 'bleu', 'bleu', 'epicerie', 'bleu', 'rouge', 'surprise', 'bleu', 'arrivee'];
   var SHOPS = { 9: { k: 'clichy', name: 'Épicerie de Clichy', price: 6 }, 18: { k: 'villiers', name: 'Épicerie Villiers', price: 8 }, 27: { k: 'viete', name: 'Épicerie Viète', price: 10 }, 36: { k: 'etoile', name: 'Épicerie Étoile', price: 12 }, 44: { k: 'luxe', name: 'Épicerie de luxe', price: 15 } };
-  var END = 49, HALF = 24, MAXR = 9, START_CANS = 15, PACKS = 3;
+  var END = 49, HALF = 24, MAXR = 12, START_CANS = 15, PACKS = 3;
   var HAPPY = Math.ceil(MAXR / 2); // happy hour : boissons à moitié prix pendant ce tour
   function price(k) { var d = DRINKS[k][2]; return G.round === HAPPY && !G.quick ? Math.ceil(d / 2) : d; }
   var DRINKS = { pinte: ['🍺 Double Pinte', 'tu lances 2 dés', 5], pastis: ['🥃 Pastis', 'tu choisis ton chiffre', 8], mojito: ['🍹 Mojito', 'tu échanges ta place', 12] };
@@ -493,7 +493,7 @@
       '<div><div class="h1" style="color:#FF3E8A;text-shadow:0 0 20px #FF3E8A">PAKATHON</div><div class="sub">' + (NET && room ? 'Scannez le QR code, ou tapez le code sur le site, puis choisissez votre perso.' : roomOK ? 'Ouvrez ce lien sur vos téléphones et touchez <b>« Ma manette »</b>, puis votre perso.' : 'Mode TV : tout se joue ici, les choix s\'affichent à droite.') + '</div></div>' +
       '<div class="slots">' + rosterAll().map(function (p) { var c = !!G.claims[p.id], off = !!(G.opts.off || {})[p.id]; return '<div class="slot act' + (c ? ' ph' : '') + (off ? ' off' : '') + '" data-pl="' + esc(p.id) + '" title="Toucher pour ajouter ou retirer">' + av(p) + '<b>' + esc(p.n) + '</b><span class="muted" style="font-size:.85em">' + (off ? '✖ absent' : c ? '📱 connecté' : '📺 sur la TV') + '</span></div>'; }).join('') + '</div>' +
       '<div class="muted" style="font-size:.85em;margin-top:-.4em">Touchez un perso pour le retirer de la partie (absent ce soir) · ' + l.length + ' joueurs</div>' +
-      '<div class="sub muted" style="font-size:1em">But : 3 packs pris dans les épiceries sur la route, puis arriver chez Dybala. Après 9 tours, si personne n\'y est arrivé : le plus de packs gagne (égalité : le plus de mini-jeux gagnés, puis le plus de canettes).' + (window.PAKA_V ? ' <span style="opacity:.5">· version ' + window.PAKA_V.replace(/^(..)(..)(..)(..)$/, '$2/$1 $3h$4') + '</span>' : '') + '</div>' +
+      '<div class="sub muted" style="font-size:1em">But : 3 packs pris dans les épiceries sur la route, puis arriver chez Dybala. Après 12 tours, si personne n\'y est arrivé : le plus de packs gagne (égalité : le plus de mini-jeux gagnés, puis le plus de canettes).' + (window.PAKA_V ? ' <span style="opacity:.5">· version ' + window.PAKA_V.replace(/^(..)(..)(..)(..)$/, '$2/$1 $3h$4') + '</span>' : '') + '</div>' +
       '<div style="display:flex;gap:.6em;flex-wrap:wrap;align-items:center"><button class="big act" id="go" style="font-size:1.6em">▶ Lancer la partie</button><button class="btn act" id="mm" style="font-size:1.15em">❔ Cases mystère</button></div></div>' +
       '<div style="display:flex;flex-direction:column;gap:.7em;overflow:auto">' + netBox() +
       '<div class="h2" style="font-size:1.3em">Mini-jeux de la roulette</div><div class="muted" style="font-size:.85em">▶ = partie rapide sur ce seul mini-jeu</div><div class="grid" style="grid-template-columns:1fr 1fr">' +
@@ -534,7 +534,7 @@
   async function startGame() {
     if (G.phase !== 'lobby') return;
     if (window.PakaSFX) window.PakaSFX.unlock();
-    G.players = lobbyPlayers().map(function (p) { return Object.assign(p, { cans: START_CANS, packs: 0, pos: 0, mw: 0, cheat: false }); });
+    G.players = lobbyPlayers().map(function (p) { return Object.assign(p, { cans: START_CANS, packs: 0, pos: 0, mw: 0, moj: false, cheat: false }); });
     G.phase = 'game'; G.round = 0; G.view = { k: 'none' };
     stopMusic(); needMusic('tour');
     try {
@@ -594,7 +594,7 @@
   async function quickGame(g) {
     if (G.phase !== 'lobby') return;
     if (window.PakaSFX) window.PakaSFX.unlock();
-    G.players = lobbyPlayers().map(function (p) { return Object.assign(p, { cans: START_CANS, packs: 0, pos: 0, mw: 0, cheat: false }); });
+    G.players = lobbyPlayers().map(function (p) { return Object.assign(p, { cans: START_CANS, packs: 0, pos: 0, mw: 0, moj: false, cheat: false }); });
     G.phase = 'game'; G.round = 1; G.quick = true; stopMusic(); clear3d();
     try { await runMini(GAMES.filter(function (x) { return x[0] === g; })[0]); } catch (e) { console.error(e); }
     restart();
@@ -621,18 +621,18 @@
       await sleep(2800); return;
     }
     var o = [['roll', '🎲 Lancer le dé', 0, 1]];
-    Object.keys(DRINKS).forEach(function (k) { var d = DRINKS[k]; o.push([k, d[0] + ' · ' + d[1], p.cans < price(k) ? 1 : 0, 0, '−' + price(k) + ' 🥫' + (price(k) < d[2] ? ' 🍻' : '')]); });
+    Object.keys(DRINKS).forEach(function (k) { var d = DRINKS[k]; var used = k === 'mojito' && p.moj; o.push([k, d[0] + ' · ' + d[1] + (k === 'mojito' ? (used ? ' (déjà pris)' : ' (1 par partie)') : ''), p.cans < price(k) || used ? 1 : 0, 0, '−' + price(k) + ' 🥫' + (price(k) < d[2] ? ' 🍻' : '')]); });
     if (G.opts.cheat && !p.cheat) o.push(['pipe', '🎲 Dé pipé · tu choisis ton chiffre (triche)', 0, 0, '1 fois']);
     var v = await askT(p.id, { t: 'choice', title: 'À toi !', sub: G.round === HAPPY ? '🍻 HAPPY HOUR : boissons à moitié prix ce tour !' : 'Lance ton dé, ou passe au frigo avant (une boisson par tour).', opts: o }, 90000, 'roll');
     var dice = [], note = '';
     if (v === 'pinte') { addCans(p, -price('pinte'), 'Double Pinte', true); dice = [d6(), d6()]; note = 'Double Pinte'; }
     else if (v === 'pastis') { addCans(p, -price('pastis'), 'Pastis', true); var n = await askT(p.id, numPick('Pastis : choisis ton chiffre'), 30000, d6); dice = [n]; note = 'Pastis'; }
     else if (v === 'mojito') {
-      addCans(p, -price('mojito'), 'Mojito', true);
+      if (p.moj) { dice = [d6()]; } else { p.moj = true; addCans(p, -price('mojito'), 'Mojito', true);
       var others = G.players.filter(function (q) { return q.id !== p.id; });
       var t = await askT(p.id, { t: 'choice', title: 'Mojito : avec qui tu échanges ta place ?', opts: others.map(function (q) { return [q.id, q.n + ' · case ' + q.pos]; }) }, 30000, function () { return others[rnd(others.length)].id; });
       var tq = P(t); if (tq) { var x = p.pos; p.pos = tq.pos; tq.pos = x; sfx('whoosh'); toast('🍹 ' + esc(p.n) + ' et ' + esc(tq.n) + ' échangent leur place'); showBoard(p); changed(); await sleep(1500); }
-      dice = [d6()]; note = 'Mojito';
+      dice = [d6()]; note = 'Mojito'; }
     } else if (v === 'pipe') {
       p.cheat = true;
       var c = await askT(p.id, numPick('Dé pipé : choisis ton chiffre'), 30000, d6);
