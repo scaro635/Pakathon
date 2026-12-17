@@ -473,7 +473,7 @@
     lobby: function () { return lobbyHTML(); }
   };
   ['dingo', 'schlass', 'quiz', 'unpop', 'cri', 'cook', 'pronos', 'piscine'].forEach(function (k) { VIEWS[k] = function (v) { return MG_VIEWS[k](v); }; });
-  VIEWS.duo = function (v) { return hud('<span style="color:' + (v.color || '#FFD36B') + '">' + v.title + '</span>', '', hudBottom('<div class="sub sh">' + v.sub + '</div>')); };
+  VIEWS.duo = function (v) { return hud('<span style="color:' + (v.color || '#FFD36B') + '">' + v.title + '</span>', '', v.sub ? hudBottom('<div class="sub sh">' + v.sub + '</div>') : ''); };
 
   /* ---------- salle d'attente ---------- */
   /* code de la partie + QR code (version site) */
@@ -621,7 +621,7 @@
     grp = [p].concat(grp.filter(function (q) { return q !== p; }));
     var names = grp.map(function (q) { return esc(q.n); }), list = names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1];
     stopMusic(); var done, endP = new Promise(function (r) { done = guard(r); });
-    G.view = { k: 'duo', title: '🍑 Eden · 3 queues', sub: list + ' sont sur la même case… Eden les attire derrière un immeuble. −3 canettes chacun.', color: '#FF4D5E' };
+    G.view = { k: 'duo', title: '🍑 Eden · 3 queues', sub: '', color: '#FF4D5E' };
     mount3d({ mode: 'mini', kind: 'duo', duo: 'ed', players: grp.map(function (q) { return { id: q.id, name: q.n, color: q.c }; }), onEvent: function (e) { if (e === 'end') done(); else if (e !== 'ready') sfx(e); } });
     changed(); wait(30000, function () { done(); });
     sfx('dice'); await needMusic('eden');
@@ -708,7 +708,7 @@
   function duoScene(code, A, B, title, sub, color) {
     var h = {}, r1, r2;
     h.ready = new Promise(function (r) { r1 = guard(r); }); h.end = new Promise(function (r) { r2 = guard(r); });
-    G.view = { k: 'duo', title: title, sub: sub, color: color };
+    G.view = { k: 'duo', title: title, sub: '', color: color }; // pas de texte en bas : on ne spoile pas la scène
     mount3d({ mode: 'mini', kind: 'duo', duo: code, players: [{ id: A.id, name: A.n, color: A.c }, { id: B.id, name: B.n, color: B.c }], onEvent: function (n) { if (n === 'ready') r1(); else if (n === 'end') r2(); else if (n === 'massage') music('massage', true, 1); else if (n === 'canard') music('canard', true, 1); else sfx(n); } });
     changed(); wait(14000, function () { r1(); }); wait(40000, function () { r2(); });
     return h;
@@ -835,7 +835,7 @@
       case 'djschneck': {
         /* DJ Schneck mixe sur sa case, ses fans l'emportent 3 cases plus loin (même son que l'ancien caméléon) */
         var dnD, dPD = new Promise(function (r) { dnD = guard(r); }); needMusic('bilalcam');
-        stopMusic(); G.view = { k: 'duo', title: '🎧 DJ Schneck', sub: 'Bilal mixe sur sa case… et ses fans l\'emportent 3 cases plus loin.', color: '#2ECC71' };
+        stopMusic(); G.view = { k: 'duo', title: '🎧 DJ Schneck', sub: '', color: '#2ECC71' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'dj', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnD(); else if (e === 'dj') music('bilalcam', true, 1); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dnD(); });
         await dPD; stopMusic(); p.pos = Math.min(END - 1, p.pos + 3); G.view = { k: 'card', icon: '⏩', title: p.n + ' avance de 3 cases', sub: 'Ses fans l\'ont porté jusqu\'à la case ' + p.pos, color: '#7BE36B', dim: true }; changed(); sfx('plus'); await sleep(3200); break;
@@ -872,7 +872,7 @@
       case 'banc': {
         /* Ael s'endort sur sa case et se réveille sur un banc, entouré de crackheads */
         var dnB, dPB = new Promise(function (r) { dnB = guard(r); });
-        stopMusic(); G.view = { k: 'duo', title: '😴 Le réveil d\'Ael', sub: 'À Barcelone, Ael envoie tout le monde balader et s\'en va… il se réveille sur un banc, tabassé par des crackheads qui lui piquent sa thune. 6 cases en arrière, −3 canettes.', color: '#B98CFF' };
+        stopMusic(); G.view = { k: 'duo', title: '😴 Le réveil d\'Ael', sub: '', color: '#B98CFF' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'sl', players: [{ id: p.id, name: p.n, color: p.c }], onEvent: function (e) { if (e === 'end') dnB(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dnB(); });
         await dPB; await backFx([p], 6, 'Les crackheads du banc lui ont piqué sa thune', 3); break;
@@ -882,7 +882,7 @@
         G.view = { k: 'card', icon: '🔔', title: 'La cloche d\'Ael', sub: 'Ael a besoin de capotes. Qui va lui en apporter ?', dim: true }; changed();
         var bid = await askT(p.id, { t: 'choice', title: '🔔 Qui t\'apporte les capotes ?', sub: 'Il te donne 3 canettes en plus des capotes.', opts: others.map(function (q) { return [q.id, q.n]; }) }, 30000, others[rnd(others.length)].id);
         var bq = P(bid) || others[rnd(others.length)], dn, dP = new Promise(function (r) { dn = guard(r); });
-        stopMusic(); G.view = { k: 'duo', title: '🔔 La cloche d\'Ael', sub: 'Ael sonne la cloche : il lui faut des capotes. ' + esc(bq.n) + ' court les lui apporter… et lui laisse 3 canettes.', color: '#FF9F43' };
+        stopMusic(); G.view = { k: 'duo', title: '🔔 La cloche d\'Ael', sub: '', color: '#FF9F43' };
         mount3d({ mode: 'mini', kind: 'duo', duo: 'cl', players: [{ id: p.id, name: p.n, color: p.c }, { id: bq.id, name: bq.n, color: bq.c }], onEvent: function (e) { if (e === 'end') dn(); else if (e !== 'ready') sfx(e); } });
         changed(); wait(30000, function () { dn(); });
         await dP; await gainFx(p, 3, 'La cloche d\'Ael : ' + bq.n + ' a apporté les capotes', bq); break;
