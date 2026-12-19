@@ -64,7 +64,7 @@
     ['Mbappé ou Yohan : lequel est Yohan ?', 'Celui de gauche', 'Celui de droite', 'mbappe']
   ];
   var CRI = [
-    { who: 'Lancelot devant Eva Royant', key: 'lancelot', secs: 16, delay: 4.6, ask: 'Écoute la TV (une seule écoute) : Eva lui dit bonjour, que lui répond Lancelot en chinois ?', opts: ['Tu m\'as pas dit bonjour hier', '9/10 sur l\'échelle d\'Eva Royant', 'On fait ça vite et on dort', 'MAIS NON EVA EN CORÉE ??'], ok: 1 },
+    { who: 'Lancelot devant Eva Royant', key: 'lancelot', secs: 16, delay: 4.6, ask: 'Écoute la TV (une seule écoute) : Eva lui dit bonjour, que lui répond Lancelot en chinois ?', opts: ['Tu m\'as pas dit bonjour hier', '9/10 sur l\'échelle d\'Eva Royant', 'On fait ça vite et on dort', 'MAIS NON EVA EN CORÉE ??'], ok: 2 },
     { who: 'La Daronne de Raph', key: 'daronne', secs: 30, delay: 4.4, ask: 'Écoute la TV (une seule écoute) : qu\'est-ce qu\'elle dit ?', opts: ['Rentre à la maison vermine', 'Pas de poker, pas de fumette à la maison, je t\'avais dit quoi', 'Mattéo invite des potes à la maison ce soir, fais-toi petit', 'Shani a cramé la cuisine'], ok: 2 }
   ];
   var COOK_OK = [['🌽', 'Maïs'], ['🐟', 'Thon'], ['🌭', 'Saucisse'], ['🥚', 'Œuf'], ['🍞', 'Tartine'], ['🫗', 'Sauce soja'], ['🥫', 'Mayonnaise']];
