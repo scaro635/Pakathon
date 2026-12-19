@@ -467,12 +467,12 @@
     /* façades des boîtes : murs sombres derrière les gradins, enseignes */
     add(new T.BoxGeometry(PW + 10, 5, 0.4), toon(0x15101F), 0, 2.5, -(PH / 2 + 6.3)).castShadow = false;
     [-1, 1].forEach(function (s) { add(new T.BoxGeometry(0.4, 4, PH + 6), toon(0x15101F), s * (PW / 2 + 5.8), 2, 0).castShadow = false; });
-    /* bâches « City stade de Saint-Jacques » sur les grillages des côtés */
+    /* bâches « City de Saint-Jacques » sur les grillages des côtés */
     var bache = S.ctex(1024, 160, function (g, w, h) { g.fillStyle = '#12233F'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3EE6E0'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
-      g.fillStyle = '#FFFFFF'; g.font = '900 66px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CITY STADE DE SAINT-JACQUES', w / 2, h / 2 + 4); });
+      g.fillStyle = '#FFFFFF'; g.font = '900 66px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CITY DE SAINT-JACQUES', w / 2, h / 2 + 4); });
     [-1, 1].forEach(function (s) { var b = S.plane(PH - 1, (PH - 1) * 160 / 1024, new T.MeshBasicMaterial({ map: bache, side: T.DoubleSide }), s * (FX - 0.03), 1.15, 0);
       b.rotation.y = -s * Math.PI / 2; b.scale.x = 1; });
-    [-1, 1].forEach(function (s) { var l = S.label(s < 0 ? '🪩 NIGHT CLUB' : '🍸 VIP BAR', { col: s < 0 ? '#FF3E8A' : '#FFD36B', h: 0.55 }); l.position.set(s * (PW / 2 + 3.6), 2.9, 1.5); });
+    [-1, 1].forEach(function (s) { var l = S.label(s < 0 ? '🚪 VESTIAIRES' : '🥂 CARRÉ OR', { col: s < 0 ? '#FF3E8A' : '#FFD36B', h: 0.55 }); l.position.set(s * (PW / 2 + 2.3), 2.7, -2.8); });
     /* boule à facettes */
     var disco = add(new T.SphereGeometry(0.55, 14, 10), new T.MeshToonMaterial({ color: 0xE6ECF8, emissive: 0x8090B0, emissiveIntensity: 0.7, gradientMap: S.grad, flatShading: true }), -(PW / 2 + 3.2), 4.3, -2.5); disco.castShadow = false;
     add(new T.CylinderGeometry(0.02, 0.02, 1.4, 4), toon(0x8C8FA3), -(PW / 2 + 3.2), 5.4, -2.5).castShadow = false;
