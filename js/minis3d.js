@@ -424,13 +424,28 @@
     scene.background = new T.Color(0x0a1020); scene.fog = new T.Fog(0x0a1020, 30, 60);
     S.lights({ sky: 0xdfe8ff, ground: 0x1a3a22, hemi: 0.85, sunI: 0.7, sx: 4, sy: 16, sz: 6 });
     var PW = 16, PH = 10;
+    /* city stade de Saint-Jacques : pelouse synthétique, bitume autour, grillages */
     var pitch = S.ctex(512, 320, function (g, w, h) {
-      for (var i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#2F8A3E' : '#349646'; g.fillRect(i * w / 10, 0, w / 10, h); }
+      for (var i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#2C7F52' : '#31895A'; g.fillRect(i * w / 16, 0, w / 16, h); }
+      for (var n = 0; n < 2500; n++) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
       g.strokeStyle = '#F2EFE6'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, h - 16); g.beginPath(); g.moveTo(w / 2, 8); g.lineTo(w / 2, h - 8); g.stroke();
-      g.beginPath(); g.arc(w / 2, h / 2, 46, 0, 6.3); g.stroke(); g.strokeRect(8, h / 2 - 80, 70, 160); g.strokeRect(w - 78, h / 2 - 80, 70, 160);
+      g.beginPath(); g.arc(w / 2, h / 2, 40, 0, 6.3); g.stroke(); g.beginPath(); g.arc(8, h / 2, 70, -1.57, 1.57); g.stroke(); g.beginPath(); g.arc(w - 8, h / 2, 70, 1.57, 4.71); g.stroke();
     });
-    S.plane(60, 40, toon(0x1F5A2A), 0, -0.01, 0, -Math.PI / 2).receiveShadow = true;
+    var asph = S.ctex(256, 256, function (g, w, h) { g.fillStyle = '#3A3C46'; g.fillRect(0, 0, w, h); for (var n = 0; n < 1800; n++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.06)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+    asph.wrapS = asph.wrapT = T.RepeatWrapping; asph.repeat.set(10, 7);
+    S.plane(60, 40, new T.MeshToonMaterial({ map: asph, gradientMap: S.grad }), 0, -0.01, 0, -Math.PI / 2).receiveShadow = true;
     S.plane(PW + 1, PH + 1, new T.MeshToonMaterial({ map: pitch, gradientMap: S.grad }), 0, 0.01, 0, -Math.PI / 2).receiveShadow = true;
+    /* grillages (pas devant, pour garder la vue) */
+    var mesh = S.ctex(128, 128, function (g, w, h) { g.strokeStyle = 'rgba(200,205,215,.85)'; g.lineWidth = 2; for (var d = -w; d < w * 2; d += 16) { g.beginPath(); g.moveTo(d, 0); g.lineTo(d + h, h); g.stroke(); g.beginPath(); g.moveTo(d, h); g.lineTo(d + h, 0); g.stroke(); } });
+    mesh.wrapS = mesh.wrapT = T.RepeatWrapping;
+    var FX = PW / 2 + 1.1, FZ = PH / 2 + 0.9, FH = 2.2, postG = toon(0x5C606E);
+    var fence = function (len, x, z, ry) { var t = mesh.clone(); t.needsUpdate = true; t.repeat.set(len / 0.9, FH / 0.9);
+      var f = S.plane(len, FH, new T.MeshBasicMaterial({ map: t, transparent: true, side: T.DoubleSide, depthWrite: false }), x, FH / 2, z); f.rotation.y = ry; };
+    fence(PW + 2.2, 0, -FZ, 0); fence(PH + 1.8, -FX, 0, Math.PI / 2); fence(PH + 1.8, FX, 0, Math.PI / 2);
+    for (var fx = -FX; fx <= FX + 0.01; fx += (2 * FX) / 8) add(new T.CylinderGeometry(0.05, 0.05, FH, 6), postG, fx, FH / 2, -FZ);
+    [-FX, FX].forEach(function (x) { for (var fz = -FZ; fz <= FZ + 0.01; fz += (2 * FZ) / 5) add(new T.CylinderGeometry(0.05, 0.05, FH, 6), postG, x, FH / 2, fz); });
+    /* petit muret devant */
+    add(new T.BoxGeometry(PW + 2.2, 0.35, 0.12), toon(0x5C606E), 0, 0.17, FZ);
     /* cages */
     var netM = S.basic(0xF2EFE6, 0.35), postM = toon(0xF2EFE6);
     [-1, 1].forEach(function (s) {
@@ -439,13 +454,40 @@
       var cb = add(new T.CylinderGeometry(0.05, 0.05, 2.4, 8), postM, x, 1.2, 0); cb.rotation.x = Math.PI / 2;
       var nt = S.plane(2.4, 1.2, netM, x + s * 0.6, 0.6, 0); nt.rotation.y = Math.PI / 2;
     });
-    /* tribunes */
-    var crowd = S.ctex(256, 64, function (g, w, h) { g.fillStyle = '#1A1E30'; g.fillRect(0, 0, w, h); for (var i = 0; i < 260; i++) { g.fillStyle = ['#1B2F6B', '#D8213B', '#F2EFE6', '#3EB1E8', '#FFD36B'][i % 5]; g.beginPath(); g.arc((i * 37) % w, (i * 13) % h, 3, 0, 6.3); g.fill(); } });
-    crowd.wrapS = T.RepeatWrapping; crowd.repeat.set(4, 1);
-    var crowdM = new T.MeshToonMaterial({ map: crowd, gradientMap: S.grad });
-    for (var k = 0; k < 4; k++) { var b = add(new T.BoxGeometry(PW + 8, 0.6, 1.2), crowdM, 0, 0.3 + k * 0.6, -(PH / 2 + 1.6 + k * 1.1)); b.castShadow = false; }
-    [-1, 1].forEach(function (s) { for (var k2 = 0; k2 < 3; k2++) { var b2 = add(new T.BoxGeometry(1.2, 0.6, PH + 4), crowdM, s * (PW / 2 + 2.4 + k2 * 1.1), 0.3 + k2 * 0.6, 0); b2.castShadow = false; } });
-    [[-10, -8], [10, -8], [-10, 8], [10, 8]].forEach(function (q) { add(new T.CylinderGeometry(0.12, 0.15, 9, 8), toon(0x8C8FA3), q[0], 4.5, q[1]); add(new T.BoxGeometry(1.4, 0.7, 0.2), toon(0xFFFFFF, 0xFFFFE0, 1), q[0], 9, q[1]).lookAt(0, 0, 0); });
+    /* les tribunes sont des boîtes de nuit : danseurs, néons, boule à facettes, lasers */
+    var dance = S.ctex(256, 64, function (g, w, h) { g.fillStyle = '#0B0714'; g.fillRect(0, 0, w, h); for (var i = 0; i < 200; i++) { g.fillStyle = ['#FF3E8A', '#3EE6E0', '#B98CFF', '#FFD36B', '#F2EFE6'][i % 5]; var x = (i * 37) % w, y = (i * 13) % h; g.beginPath(); g.arc(x, y, 3, 0, 6.3); g.fill(); g.fillRect(x - 1, y + 2, 2, 5); } });
+    dance.wrapS = T.RepeatWrapping; dance.repeat.set(4, 1);
+    var danceM = new T.MeshBasicMaterial({ map: dance }), stands = [], neons = [];
+    var NEON = [0xFF3E8A, 0x3EE6E0, 0xB98CFF, 0xFFD36B];
+    var neon = function (geo, x, y, z) { var m = new T.MeshBasicMaterial({ color: NEON[neons.length % 4] }), o = add(geo, m, x, y, z); o.castShadow = false; neons.push(o); return o; };
+    for (var k = 0; k < 4; k++) { var z0 = -(PH / 2 + 1.6 + k * 1.1), b = add(new T.BoxGeometry(PW + 8, 0.6, 1.2), danceM, 0, 0.3 + k * 0.6, z0); b.castShadow = false; stands.push(b);
+      neon(new T.BoxGeometry(PW + 8, 0.06, 0.06), 0, 0.62 + k * 0.6, z0 + 0.62); }
+    [-1, 1].forEach(function (s) { for (var k2 = 0; k2 < 3; k2++) { var x0 = s * (PW / 2 + 2.4 + k2 * 1.1), b2 = add(new T.BoxGeometry(1.2, 0.6, PH + 4), danceM, x0, 0.3 + k2 * 0.6, 0); b2.castShadow = false; stands.push(b2);
+      neon(new T.BoxGeometry(0.06, 0.06, PH + 4), x0 - s * 0.62, 0.62 + k2 * 0.6, 0); } });
+    /* façades des boîtes : murs sombres derrière les gradins, enseignes */
+    add(new T.BoxGeometry(PW + 10, 5, 0.4), toon(0x15101F), 0, 2.5, -(PH / 2 + 6.3)).castShadow = false;
+    [-1, 1].forEach(function (s) { add(new T.BoxGeometry(0.4, 4, PH + 6), toon(0x15101F), s * (PW / 2 + 5.8), 2, 0).castShadow = false; });
+    /* bâches « City stade de Saint-Jacques » sur les grillages des côtés */
+    var bache = S.ctex(1024, 160, function (g, w, h) { g.fillStyle = '#12233F'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3EE6E0'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#FFFFFF'; g.font = '900 66px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CITY STADE DE SAINT-JACQUES', w / 2, h / 2 + 4); });
+    [-1, 1].forEach(function (s) { var b = S.plane(PH - 1, (PH - 1) * 160 / 1024, new T.MeshBasicMaterial({ map: bache, side: T.DoubleSide }), s * (FX - 0.03), 1.15, 0);
+      b.rotation.y = -s * Math.PI / 2; b.scale.x = 1; });
+    [-1, 1].forEach(function (s) { var l = S.label(s < 0 ? '🪩 NIGHT CLUB' : '🍸 VIP BAR', { col: s < 0 ? '#FF3E8A' : '#FFD36B', h: 0.55 }); l.position.set(s * (PW / 2 + 3.6), 2.9, 1.5); });
+    /* boule à facettes */
+    var disco = add(new T.SphereGeometry(0.55, 14, 10), new T.MeshToonMaterial({ color: 0xE6ECF8, emissive: 0x8090B0, emissiveIntensity: 0.7, gradientMap: S.grad, flatShading: true }), -(PW / 2 + 3.2), 4.3, -2.5); disco.castShadow = false;
+    add(new T.CylinderGeometry(0.02, 0.02, 1.4, 4), toon(0x8C8FA3), -(PW / 2 + 3.2), 5.4, -2.5).castShadow = false;
+    /* lasers */
+    var lasers = [];
+    [[-7, -(PH / 2 + 5.5)], [7, -(PH / 2 + 5.5)], [-(PW / 2 + 5.4), -3], [PW / 2 + 5.4, 3]].forEach(function (q, i) {
+      var g = new T.CylinderGeometry(0.03, 0.03, 14, 6); g.translate(0, 7, 0);
+      var m = new T.MeshBasicMaterial({ color: NEON[i % 4], transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false });
+      var l = add(g, m, q[0], 4.2, q[1]); l.castShadow = false; l.receiveShadow = false; lasers.push(l); });
+    S.upd.push(function (dt, t) {
+      neons.forEach(function (o, i) { o.material.color.setHex(NEON[(Math.floor(t * 2.2) + i) % 4]); });
+      disco.rotation.y += dt * 1.2;
+      lasers.forEach(function (l, i) { l.rotation.z = Math.sin(t * 1.3 + i * 1.7) * 0.9; l.rotation.x = Math.cos(t * 1.1 + i) * 0.5 + (i < 2 ? 0.6 : 0); l.material.color.setHex(NEON[(Math.floor(t * 1.5) + i) % 4]); });
+      dance.offset.x = Math.sin(t * 6) * 0.004; dance.offset.y = Math.abs(Math.sin(t * 7)) * 0.03;
+    });
     /* banc des potes, au bord du terrain */
     opt.players.forEach(function (p, i) { var x = (i - (opt.players.length - 1) / 2) * 1.1, a = S.actor(p, { scale: 1.1 }); a.put(x, PH / 2 + 1.4, Math.PI); a.face = Math.PI; a.tag.position.y = 1.5; });
     var betTag = {}; opt.players.forEach(function (p) { var a = S.byId(p.id), t = S.label('', { col: '#FFD36B', h: 0.26 }); t.position.set(a.m.position.x, 2.1, a.m.position.z); t.visible = false; betTag[p.id] = t; });

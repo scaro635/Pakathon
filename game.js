@@ -544,7 +544,7 @@
     if (G.phase !== 'lobby') return;
     if (window.PakaSFX) window.PakaSFX.unlock();
     G.players = lobbyPlayers().map(function (p) { return Object.assign(p, { cans: START_CANS, packs: 0, pos: 0, mw: 0, moj: false, cheat: false }); });
-    G.phase = 'game'; G.round = 0; G.view = { k: 'none' };
+    G.phase = 'game'; G.round = 0; G.view = { k: 'none' }; G.bag = []; G.onceDone = {}; G.lastMini = null;
     stopMusic(); needMusic('tour');
     try {
       await orderPhase();
@@ -1001,13 +1001,17 @@
   }
 
   /* ---------- mini-jeu de fin de tour ---------- */
+  var ONCE = ['unpop', 'raciste'];
   async function miniGame() {
     stopMusic(); G.cur = null; clear3d();
     var on = GAMES.filter(function (g) { return G.opts.games[g[0]]; });
+    // Unpopular Opinion et Blind Test raciste : une seule fois par partie
+    G.onceDone = G.onceDone || {};
+    var left = on.filter(function (g) { return !(ONCE.indexOf(g[0]) >= 0 && G.onceDone[g[0]]); }); if (left.length) on = left;
     // pas deux fois le même : on tire dans un sac, rempli de nouveau quand tout est passé
     G.bag = (G.bag || []).filter(function (k) { return on.some(function (g) { return g[0] === k; }); });
     if (!G.bag.length) { G.bag = shuffle(on.map(function (g) { return g[0]; })); if (G.bag.length > 1 && G.bag[0] === G.lastMini) G.bag.push(G.bag.shift()); }
-    var want = G.bag.shift(); G.lastMini = want;
+    var want = G.bag.shift(); G.lastMini = want; if (ONCE.indexOf(want) >= 0) G.onceDone[want] = true;
     var pick = Math.max(0, on.map(function (g) { return g[0]; }).indexOf(want));
     await spin('Mini-jeu du tour', on.map(function (g) { return g[1]; }), pick);
     await runMini(on[pick]);
@@ -1019,7 +1023,7 @@
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
     galop: ['🏇', ['Une course, 5 concurrents, chacun avec sa cote.', 'Mise tes canettes sur UN concurrent depuis ton téléphone.', 'S\'il gagne : ta mise × sa cote. Sinon, ta mise est perdue.']],
-    pronos: ['⚽', ['Match : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
+    pronos: ['⚽', ['Au city stade de Saint-Jacques : FC Circoncis contre FC Prépuce.', 'Mise tes canettes sur un résultat, avec sa cote.', 'Bon prono = ta mise × la cote. Tu peux changer ta mise jusqu\'au coup d\'envoi.'], 'Gain : mise × cote'],
     raciste: ['🎤', ['10 questions, deux réponses : A ou B.', 'Réponds sur ton téléphone avant la fin du chrono.', 'Tu marques un point si tu es du côté de la majorité.'], null],
     unpop: ['🙊', ['Écris une opinion impopulaire : elle reste anonyme.', 'Ensuite, pour chaque opinion : d\'accord ou pas d\'accord ?', '1 point à chaque fois que tu es du même avis que la majorité.'], null],
     piscine: ['🚣', ['Chacun pilote sa barque avec le joystick de son téléphone.', 'FONCER : charge une barque pour la jeter à l\'eau.', 'Au bout de 45 s, des vagues arrivent. Le dernier à flot gagne.'], null]
@@ -1386,7 +1390,7 @@
     pronos: function (v) {
       var odds = '<div class="rowc">' + ODDS.map(function (o, i) { var lead = v.phase !== 'bet' && ((i === 0 && v.sp > v.so) || (i === 1 && v.sp === v.so) || (i === 2 && v.so > v.sp)); return '<div class="card" style="padding:.4em 1em;border-color:' + (lead ? '#7BE36B' : '#2A2D48') + '"><b class="bun">' + o[0] + '</b> · ' + String(o[1]).replace('.', ',') + '</div>'; }).join('') + '</div>';
       if (v.phase === 'bet') return hud('Pablo Pronos · FC Circoncis – FC Prépuce' + timer(v), 'Faites vos jeux', hudBottom(odds + '<div class="sub sh">On mise ses canettes · gain = mise × cote</div>'));
-      return hud('Pablo Pronos · ' + (v.phase === 'end' ? 'FIN DU MATCH' : v.min + '\''), '', '<div class="score3 bun">FC Circoncis ' + v.sp + ' – ' + v.so + ' FC Prépuce</div>' + hudBottom(odds));
+      return hud('Pablo Pronos · City stade de Saint-Jacques · ' + (v.phase === 'end' ? 'FIN DU MATCH' : v.min + '\''), '', '<div class="score3 bun">FC Circoncis ' + v.sp + ' – ' + v.so + ' FC Prépuce</div>' + hudBottom(odds));
     }
   };
 
