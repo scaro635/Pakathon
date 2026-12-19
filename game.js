@@ -50,7 +50,7 @@
     pfut: ['Subathon', ['Ael doit regarder le subathon pendant tout le prochain tour.', 'Le groupe valide une fois le tour terminé.']],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
-  var GAMES = [['schlass', 'Pipi schlass'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1']];
+  var GAMES = [['schlass', 'Le Suédois'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1']];
   var QUIZ = [
     ['Ta réaction aux blagues racistes', 'Elles peuvent te faire rire ou sourire.', 'Elles ne te font jamais ni rire ni sourire.'],
     ['Ton groupe de five', 'Que des blancs qui font bien les choses.', 'Il est constitué de plein de gens différents, des ish ish et des renois bien mafé bien thieb.'],
@@ -1115,7 +1115,7 @@
     V.cur = null; V.done = true; changed(); sfx('fanfare'); await sleep(2500);
     return { rank: alive.concat(out), val: function (id) { return alive.indexOf(id) >= 0 ? 1000 : -out.indexOf(id); }, label: function (id) { return alive.indexOf(id) >= 0 ? (alive.length > 1 ? 'toujours debout' : 'dernier debout') : 'a fait vomir Ael'; } };
   };
-  /* --- Pipi schlass --- */
+  /* --- Le Suédois --- */
   MG.schlass = async function () {
     needMusic('stab'); var alive = ids(), V = { k: 'schlass', round: 1, alive: alive, doors: null, sw: null, intro: true }; mini3d('schlass'); G.view = V; changed();
     await sleep(7600); V.intro = false;
@@ -1133,7 +1133,7 @@
       if (!alive.length) break;
     }
     V.doors = null; V.sw = null; V.end = true; changed(); await sleep(3500);
-    var rows = ids().map(function (id) { var ok = alive.indexOf(id) >= 0; if (ok) addCans(P(id), 5, 'Pipi schlass'); return [id, ok ? 'survivant' : 'schlassé', ok ? '+5 🥫' : '']; });
+    var rows = ids().map(function (id) { var ok = alive.indexOf(id) >= 0; if (ok) addCans(P(id), 5, 'Le Suédois'); return [id, ok ? 'survivant' : 'schlassé', ok ? '+5 🥫' : '']; });
     rows.sort(function (a, b) { return (b[2] ? 1 : 0) - (a[2] ? 1 : 0); });
     return { rows: rows };
   };
@@ -1336,9 +1336,9 @@
         top + hudBottom('<div class="rowc">' + G.players.map(function (p) { var ok = v.alive.indexOf(p.id) >= 0; return '<span style="opacity:' + (ok ? 1 : .3) + '">' + av(p) + '</span>'; }).join('') + '</div><div class="sub sh" style="font-size:.85em">' + (Object.keys(G.claims).length < G.players.length ? 'Les joueurs sans téléphone sont pilotés par la TV' : 'Pilote ta barque avec ton téléphone') + '</div>'));
     },
     schlass: function (v) {
-      if (v.intro) return hud('Pipi schlass', '');
+      if (v.intro) return hud('Le Suédois', '');
       var msg = v.end ? 'Les survivants : ' + (v.alive.length ? v.alive.map(function (id) { return esc(P(id).n); }).join(', ') : 'personne !') : v.sw ? 'Le Suédois frappe à la porte ' + v.sw + ' !' : v.doors ? 'Le Suédois monte l\'escalier…' : 'Cachez-vous derrière une porte !';
-      return hud('Pipi schlass · manche ' + v.round + ' / 3' + timer(v), msg, (v.doors || v.end ? '' : hudBottom(votedRow(v, v.alive))));
+      return hud('Le Suédois · manche ' + v.round + ' / 3' + timer(v), msg, (v.doors || v.end ? '' : hudBottom(votedRow(v, v.alive))));
     },
     quiz: function (v) {
       var q = v.q, R = v.reveal;
