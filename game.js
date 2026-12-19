@@ -50,7 +50,7 @@
     pfut: ['Subathon', ['Ael doit regarder le subathon pendant tout le prochain tour.', 'Le groupe valide une fois le tour terminé.']],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
-  var GAMES = [['schlass', 'Le Suédois'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1']];
+  var GAMES = [['schlass', 'Le Suédois'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1'], ['ticket', 'Black Jack à gratter']];
   var QUIZ = [
     ['Ta réaction aux blagues racistes', 'Elles peuvent te faire rire ou sourire.', 'Elles ne te font jamais ni rire ni sourire.'],
     ['Ton groupe de five', 'Que des blancs qui font bien les choses.', 'Il est constitué de plein de gens différents, des ish ish et des renois bien mafé bien thieb.'],
@@ -386,8 +386,7 @@
   var panelBuilt = {};
   function renderPanel() {
     var ids = Object.keys(G.prompts).filter(function (id) { return id === '_tv' || !G.claims[id]; });
-    var cookIds = ids.filter(function (id) { return G.prompts[id].t === 'cook'; });
-    if (cookIds.length > 1) ids = ids.filter(function (id) { return G.prompts[id].t !== 'cook' || id === cookIds[0]; });
+    ['cook', 'ticket'].forEach(function (tt) { var one = ids.filter(function (id) { return G.prompts[id].t === tt; }); if (one.length > 1) ids = ids.filter(function (id) { return G.prompts[id].t !== tt || id === one[0]; }); });
     var sig = ids.map(function (id) { return id + ':' + G.prompts[id].k; }).join('|');
     if (sig === panelSig) return; panelSig = sig;
     tvEl.classList.toggle('haspanel', ids.length > 0);
@@ -463,6 +462,20 @@
       return fullCard('<div class="pill" style="display:inline-block">Classement final</div><div class="h1" style="color:#FFD36B">' + esc(v.title) + '</div>' +
         '<div class="h2" style="min-height:1.3em;color:' + (v.wait ? '#8A8DA8' : '#fff') + '">' + v.sub + '</div>' + duel +
         (v.shown.length ? '<div style="display:flex;flex-direction:column;gap:.15em;margin-top:.6em;text-align:left;max-width:34em;margin-left:auto;margin-right:auto">' + v.shown.map(row).join('') + '</div>' : ''));
+    },
+    ticket: function (v) {
+      if (v.phase === 'scratch') return fullCard('<div style="font-size:3.5em;line-height:1">🃏</div><div class="h1" style="color:#FFD36B">Grattez !</div><div class="sub">Chacun gratte son ticket sur son téléphone' + (v.mult > 1 ? ' · gains ×2' : '') + ' · <b class="tmr" data-u="' + v.until + '">60 s</b></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin-top:.8em">' + ids().map(function (id) { var q = P(id), ok = v.done.indexOf(id) >= 0; return '<div class="chip' + (ok ? ' on' : '') + '">' + av(q) + esc(q.n) + (ok ? ' ✓' : ' …') + '</div>'; }).join('') + '</div>');
+      var q = P(v.who), t = v.tk, card = function (c) { var red = /[♥♦]/.test(c); return '<span style="display:inline-block;background:#FFF;color:' + (red ? '#D8213B' : '#111') + ';border-radius:.25em;padding:.05em .3em;margin:0 .1em;font-weight:900">' + esc(c) + '</span>'; };
+      var bank = v.shown >= 0 ? '<div style="font-size:1.6em">' + t.bc.map(card).join('') + ' <b style="color:#FFD36B">' + t.B + '</b></div>' : '<div style="font-size:1.6em;color:#8A8DA8">? ?</div>';
+      var hands = t.hands.map(function (h, i) { var on = v.shown > i, col = !on ? '#2A2D48' : h.pack ? '#3EE6E0' : h.win ? '#2ECC71' : h.near ? '#FF9F43' : '#3A2D3A';
+        var tag = !on ? '' : h.pack ? '💎 JACKPOT : UN PACK !' : h.win ? (h.v === 21 ? '21 ! +' + h.g * 2 * v.mult + ' 🥫' : '+' + h.g * v.mult + ' 🥫') : h.near ? (h.v === t.B ? 'PRESQUE ! égalité' : 'PRESQUE !') : 'perdu';
+        return '<div style="background:' + col + ';border-radius:.6em;padding:.5em .6em;min-width:9em;text-align:center"><div class="muted" style="font-size:.8em">Jeu ' + (i + 1) + '</div>' +
+          (on ? '<div style="font-size:1.25em">' + h.c.map(card).join('') + ' <b>' + h.v + '</b></div>' : '<div style="font-size:1.25em;color:#8A8DA8">? ?</div>') +
+          '<div style="font-weight:900;min-height:1.3em">' + tag + '</div><div class="muted" style="font-size:.8em">' + (h.pack ? '💎' : '🥫 ' + h.g * v.mult) + '</div></div>'; }).join('');
+      return fullCard('<div class="pill" style="display:inline-block">Black Jack à gratter · ticket ' + (v.i + 1) + ' / ' + v.n + '</div><div style="display:flex;align-items:center;gap:.6em;justify-content:center;margin:.3em 0;font-size:1.4em">' + av(q) + '<b>' + esc(q.n) + '</b></div>' +
+        '<div class="sub">BANQUE</div>' + bank + '<div style="display:flex;gap:.6em;justify-content:center;margin-top:.7em">' + hands + '</div>' +
+        (v.total != null ? '<div class="h2" style="margin-top:.6em;color:' + (v.jack ? '#3EE6E0' : v.total ? '#7BE36B' : '#FF4D5E') + '">' + (v.jack ? '💎 UN PACK' + (v.total ? ' + ' + v.total + ' 🥫' : '') : v.total ? '+' + v.total + ' 🥫' : 'Rien… 🍺') + '</div>' : ''));
     },
     end: function (v) {
       if (!v.win) return fullCard('<div style="font-size:4em">🌅</div><div class="h1" style="color:#FF4D5E">Tout le monde perd</div><div class="sub">Personne n\'a joué.</div>' + (v.btn ? '<div style="margin-top:1em"><button class="btn y act" id="again">Rejouer</button></div>' : ''));
@@ -1019,6 +1032,7 @@
   /* écran des règles avant chaque mini-jeu */
   var RULES = {
     schlass: ['🔪', ['Lancelot fait pipi du toit… le Suédois monte avec son schlass.', '3 manches : sur ton téléphone, cache-toi derrière une des 4 portes.', 'Le Suédois ouvre une porte au hasard : ceux qui sont derrière sont schlassés.'], 'Survivants : +5 🥫'],
+    ticket: ['🃏', ['Chacun reçoit son ticket à gratter sur son téléphone : gratte avec le doigt.', 'Gratte la BANQUE puis tes 4 jeux. Un jeu plus fort que la banque te rapporte le gain écrit dessous.', 'Un 21 double le gain. Très rare : un 💎 qui rapporte un pack entier.', 'Ceux qui ne gagnent rien : cul sec 🍺'], 'Gains : ceux de ton ticket (×2 au dernier tour)'],
     cook: ['🍳', ['Reproduis le plat affiché sur la TV.', 'La recette (7 ingrédients) est sur la TV et en haut de ton téléphone : retrouve-les parmi les 15.', 'Chasse les cafards, méfie-toi du rat. Chaque erreur = +3 s.', 'Le plus rapide à servir gagne.'], null],
     dingo: ['🥃', ['Chacun son tour, donne 1, 2 ou 3 shots à Ael.', 'Celui qui le fait vomir est éliminé.', '4 manches : ceux encore debout à la fin gagnent.'], null],
     cri: ['📢', ['Un audio passe UNE SEULE FOIS sur la TV : écoute bien !', 'Choisis sur ton téléphone ce qui est dit, parmi 4 réponses.', 'Bonne réponse : +2 points, le plus rapide : +1 en plus. 2 manches.'], null],
@@ -1048,11 +1062,11 @@
     var res = await MG[g[0]]();
     stopMusic();
     if (res && res.rank) {
-      var x2 = G.round === MAXR && !G.quick, gains = x2 ? [10, 6, 2] : [5, 3, 1];
+      var x2 = G.round === MAXR && !G.quick, gains = res.nogain ? [0, 0, 0] : x2 ? [10, 6, 2] : [5, 3, 1];
       // ex aequo : même place, donc même gain (3 premiers à égalité = 3 × 5)
       var place = function (id, i) { if (!res.val) return i; var v = res.val(id); return res.rank.filter(function (o) { return res.val(o) > v; }).length; };
       res.rank.forEach(function (id, i) { var gg = gains[place(id, i)]; if (gg) addCans(P(id), gg, g[1]); if (!G.quick && place(id, i) === 0) P(id).mw = (P(id).mw || 0) + 1; });
-      G.view = { k: 'results', title: g[1] + ' · résultats' + (x2 ? ' · GAINS ×2' : ''), rows: res.rank.map(function (id, i) { var gg = gains[place(id, i)]; return [id, res.label ? res.label(id) : '', gg ? '+' + gg + ' 🥫' : '']; }) };
+      G.view = { k: 'results', title: g[1] + ' · résultats' + (x2 ? ' · GAINS ×2' : ''), rows: res.rank.map(function (id, i) { var gg = gains[place(id, i)]; return [id, res.label ? res.label(id) : '', res.won ? res.won(id) : gg ? '+' + gg + ' 🥫' : '']; }) };
     } else if (res && res.rows) G.view = { k: 'results', title: g[1] + ' · résultats', rows: res.rows };
     changed(); sfx('podium');
     await sleep(5500);
@@ -1165,6 +1179,61 @@
     return { rank: rankBy(function (id) { return score[id]; }), val: function (id) { return score[id]; }, label: function (id) { return score[id] + ' pt' + (score[id] > 1 ? 's' : ''); } };
   };
   /* --- Unpopular Opinion --- */
+  /* --- Black Jack à gratter : la banque contre 4 jeux, gratté au doigt sur le téléphone --- */
+  var TK_GAINS = [1, 2, 2, 3, 3, 5];
+  function tkRnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function tkCards(v) {
+    var suit = function () { return '♠♥♦♣'[tkRnd(0, 3)]; }, lab = function (c) { return c === 11 ? 'A' : c === 10 ? ['10', 'V', 'D', 'R'][tkRnd(0, 3)] : String(c); };
+    if (v === 21) return ['A' + suit(), ['10', 'V', 'D', 'R'][tkRnd(0, 3)] + suit()];
+    var lo = Math.max(2, v - 11), hi = Math.min(11, v - 2), c1 = tkRnd(lo, hi), c2 = v - c1;
+    return [lab(c1) + suit(), lab(c2) + suit()];
+  }
+  function makeTicket() {
+    var B = tkRnd(15, 20), hands = [];
+    for (var i = 0; i < 4; i++) {
+      var r = Math.random(), v;
+      if (r < 0.4) v = Math.random() < 0.5 ? B : B - 1;          // presque gagné, souvent
+      else if (r < 0.65) v = tkRnd(B + 1, 21);                    // gagné
+      else v = tkRnd(Math.max(4, B - 8), B - 2);                  // perdu
+      hands.push({ v: v, g: TK_GAINS[tkRnd(0, TK_GAINS.length - 1)] });
+    }
+    if (Math.random() < 0.05) { var j = tkRnd(0, 3); hands[j].v = 21; hands[j].pack = true; } // jackpot rare
+    hands.forEach(function (h) { h.c = tkCards(h.v); h.win = h.v > B; h.near = !h.win && h.v >= B - 1; });
+    return { B: B, bc: tkCards(B), hands: hands };
+  }
+  function tkTotal(tk, mult) { var t = 0; tk.hands.forEach(function (h) { if (h.win && !h.pack) t += h.g * (h.v === 21 ? 2 : 1) * mult; }); return t; }
+  MG.ticket = async function () {
+    var mult = G.round === MAXR && !G.quick ? 2 : 1, tk = {}, done = [];
+    ids().forEach(function (id) { tk[id] = makeTicket(); });
+    var V = { k: 'ticket', phase: 'scratch', done: done, until: Date.now() + 60000, mult: mult }; G.view = V; changed(); music('pmu', false, 0.45);
+    await Promise.all(ids().map(function (id) { return askT(id, { t: 'ticket', tk: tk[id], mult: mult, title: 'Ton ticket' }, 60000, 'auto').then(function () { if (done.indexOf(id) < 0) done.push(id); sfx('can'); changed(); }); }));
+    stopMusic();
+    var order = shuffle(ids().slice()), won = {}, jack = {};
+    for (var i = 0; i < order.length; i++) {
+      var id = order[i], t = tk[id];
+      V = { k: 'ticket', phase: 'reveal', who: id, tk: t, shown: -1, i: i, n: order.length, mult: mult }; G.view = V; changed(); sfx('tick'); await sleep(1300);
+      V.shown = 0; changed(); sfx('stamp'); await sleep(1100); // la banque
+      for (var h = 0; h < 4; h++) {
+        V.shown = h + 1; changed(); var hd = t.hands[h];
+        if (hd.pack) { sfx('fanfare'); await sleep(2600); }
+        else if (hd.win) { sfx(hd.v === 21 ? 'coins' : 'right'); await sleep(1100); }
+        else if (hd.near) { sfx('sad'); await sleep(1300); }
+        else { sfx('tick'); await sleep(700); }
+      }
+      won[id] = tkTotal(t, mult); jack[id] = t.hands.some(function (x) { return x.pack; });
+      V.total = won[id]; V.jack = jack[id]; changed(); await sleep(1800);
+    }
+    var cul = [];
+    ids().forEach(function (id) { var p = P(id);
+      if (won[id]) addCans(p, won[id], 'Black Jack à gratter', true);
+      if (jack[id]) { if (p.packs < PACKS) { p.packs++; toast('💎 ' + esc(p.n) + ' gagne un pack ! ' + p.packs + ' / ' + PACKS + ' 📦', 'plus'); } else addCans(p, 10, 'jackpot', true); }
+      if (!won[id] && !jack[id]) cul.push(p.n); });
+    changed();
+    if (cul.length) { G.view = { k: 'card', icon: '🍺', title: 'CUL SEC !', sub: esc(cul.join(', ')) + ' : rien gagné, ton verre d\'une traite, en vrai.', color: '#FFD36B', dim: true }; changed(); sfx('malus'); await sleep(4000); }
+    var val = function (id) { return won[id] + (jack[id] ? 100 : 0); };
+    return { nogain: true, rank: rankBy(val), val: val, label: function (id) { return jack[id] ? '💎 un pack' + (won[id] ? ' + ' + won[id] + ' 🥫' : '') : won[id] ? won[id] + ' 🥫 gagnées' : 'rien'; },
+      won: function (id) { return won[id] ? '+' + won[id] + ' 🥫' : jack[id] ? '💎' : '🍺'; } };
+  };
   MG.unpop = async function () {
     var txt = {}, V = { k: 'unpop', phase: 'write', voted: [], until: Date.now() + 45000 }; mini3d('unpop'); G.view = V; changed(); music('seconds', false, 0.5);
     await askAll(ids(), { t: 'text', title: 'Ton unpopular opinion', sub: 'Anonyme jusqu\'à la fin du vote. 1 point à chaque fois que tu es du même avis que la majorité.', max: 140 }, 45000, '', function (id, v) { if (v && String(v).trim()) txt[id] = String(v).trim().slice(0, 140); V.voted.push(id); changed(); });
@@ -1441,6 +1510,7 @@
   function buildPrompt(spec, send, compact) {
     var box = document.createElement('div'); box.style.display = 'flex'; box.style.flexDirection = 'column'; box.style.gap = '10px';
     if (spec.t === 'cook') return cookGame(send);
+    if (spec.t === 'ticket') return ticketGame(spec, send, compact);
     if (spec.t === 'boat') return boatPad(send, compact);
     if (spec.title) box.appendChild(el('<div class="ptitle"' + (compact ? ' style="font-size:16px"' : '') + '>' + esc(spec.title) + '</div>'));
     if (spec.sub && !compact) box.appendChild(el('<div class="psub">' + esc(spec.sub) + '</div>'));
@@ -1487,6 +1557,38 @@
   }
 
   /* Cook chaos sur la manette : 15 ingrédients, cafards à chasser, rat qui mange un ingrédient */
+  function ticketGame(spec, send, compact) {
+    var t = spec.tk, mult = spec.mult || 1, sent = false, left = 5;
+    var cardH = function (c) { var red = /[♥♦]/.test(c); return '<span class="tkc" style="color:' + (red ? '#D8213B' : '#111') + '">' + esc(c) + '</span>'; };
+    var zone = function (inner, cls) { return '<div class="tkz ' + (cls || '') + '"><div class="tki">' + inner + '</div><canvas></canvas></div>'; };
+    var hands = t.hands.map(function (h, i) { return zone('<div class="tkn">Jeu ' + (i + 1) + '</div><div>' + h.c.map(cardH).join('') + '</div><b class="tkv">' + h.v + '</b><div class="tkg">' + (h.pack ? '💎 1 PACK' : '🥫 ' + h.g * mult) + '</div>'); }).join('');
+    var box = el('<div class="tk"' + (compact ? ' style="transform:scale(.8);transform-origin:top center"' : '') + '><div class="tkt">BLACK JACK <small>à gratter</small></div>' +
+      '<div class="tkr">Un jeu plus fort que la BANQUE = tu gagnes son gain. 21 = gain ×2.</div>' + zone('<div class="tkn">BANQUE</div><div>' + t.bc.map(cardH).join('') + '</div><b class="tkv">' + t.B + '</b>', 'bank') +
+      '<div class="tkh">' + hands + '</div><div class="tkm psub">Gratte avec le doigt</div></div>');
+    var msg = box.querySelector('.tkm');
+    function finish() {
+      if (sent) return; sent = true;
+      var tot = 0, jack = false; t.hands.forEach(function (h) { if (h.pack) jack = true; else if (h.win) tot += h.g * (h.v === 21 ? 2 : 1) * mult; });
+      msg.innerHTML = '<b style="color:' + (jack ? '#3EE6E0' : tot ? '#7BE36B' : '#FF4D5E') + ';font-size:18px">' + (jack ? '💎 JACKPOT : UN PACK !' : tot ? 'Gagné : +' + tot + ' 🥫' : 'Perdu… 🍺') + '</b><br>Regarde la TV';
+      setTimeout(function () { send({ done: 1 }); }, 900);
+    }
+    box.querySelectorAll('.tkz').forEach(function (z) {
+      var cv = z.querySelector('canvas'), g = null, down = false, cleared = false, n = 0, lx = null, ly = null;
+      function setup() { var r = z.getBoundingClientRect(); if (!r.width) { requestAnimationFrame(setup); return; } cv.width = Math.round(r.width); cv.height = Math.round(r.height); g = cv.getContext('2d');
+        var gr = g.createLinearGradient(0, 0, cv.width, cv.height); gr.addColorStop(0, '#B8BCC8'); gr.addColorStop(0.5, '#E4E7EE'); gr.addColorStop(1, '#9EA3B0'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
+        g.fillStyle = 'rgba(60,64,80,.55)'; g.font = '900 ' + Math.max(12, Math.round(cv.height / 5)) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GRATTE', cv.width / 2, cv.height / 2); }
+      requestAnimationFrame(setup);
+      function reveal() { if (cleared) return; cleared = true; cv.style.transition = 'opacity .3s'; cv.style.opacity = 0; setTimeout(function () { cv.style.display = 'none'; }, 320); left--; if (left <= 0) finish(); }
+      function scratch(e) { if (!g || cleared) return; var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+        var rad = Math.max(16, cv.height / 5); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = rad * 2;
+        g.beginPath(); if (lx == null) { g.arc(x, y, rad, 0, 6.3); g.fill(); } else { g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); } lx = x; ly = y;
+        if (++n % 4 === 0) { var d = g.getImageData(0, 0, cv.width, cv.height).data, c = 0, tot = 0; for (var i = 3; i < d.length; i += 64) { tot++; if (d[i] < 40) c++; } if (c / tot > 0.45) reveal(); } }
+      cv.addEventListener('pointerdown', function (e) { down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} scratch(e); e.preventDefault(); });
+      cv.addEventListener('pointermove', function (e) { if (down) { scratch(e); e.preventDefault(); } });
+      cv.addEventListener('pointerup', function () { down = false; lx = null; }); cv.addEventListener('pointercancel', function () { down = false; lx = null; });
+    });
+    return box;
+  }
   function cookGame(send) {
     var all = shuffle(COOK_OK.map(function (x) { return [x[0], x[1], 1]; }).concat(COOK_KO.map(function (x) { return [x[0], x[1], 0]; })));
     var inBowl = {}, err = 0, roaches = 0, t0 = Date.now(), done = false, timers = [];

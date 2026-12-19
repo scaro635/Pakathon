@@ -146,3 +146,18 @@ input[type=text],textarea{background:#0B0D1C;border:2px solid #2A2D48;border-rad
 .slot.act{cursor:pointer}
 .slot.off{opacity:.35;border-style:dashed}
 .slot.off .av{filter:grayscale(1)}
+/* Black Jack à gratter (téléphone) */
+.tk{display:flex;flex-direction:column;gap:8px;background:radial-gradient(ellipse at 50% 30%,#1F7A46,#0E3F25);border:3px solid #D9B45A;border-radius:16px;padding:12px;color:#F2EFE6;user-select:none;-webkit-user-select:none}
+.tkt{font-family:inherit;font-weight:900;font-size:24px;text-align:center;color:#FFD36B;letter-spacing:1px;text-shadow:0 2px 0 #6B4A10}
+.tkt small{font-size:13px;color:#F2EFE6;letter-spacing:0}
+.tkr{font-size:12px;text-align:center;opacity:.85}
+.tkh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tkz{position:relative;border-radius:10px;overflow:hidden;background:#F6E7B8;color:#2A1A08;min-height:86px;touch-action:none}
+.tkz.bank{min-height:78px;background:#FFF1C9}
+.tki{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;height:100%;box-sizing:border-box}
+.tkn{font-size:11px;font-weight:800;text-transform:uppercase;opacity:.7}
+.tkc{display:inline-block;background:#fff;border:1px solid #bbb;border-radius:4px;padding:0 4px;margin:0 2px;font-weight:900;font-size:16px}
+.tkv{font-size:20px}
+.tkg{font-size:13px;font-weight:800}
+.tkz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tkm{text-align:center}
