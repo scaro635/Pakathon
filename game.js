@@ -50,7 +50,7 @@
     pfut: ['Subathon', ['Ael doit regarder le subathon pendant tout le prochain tour.', 'Le groupe valide une fois le tour terminé.']],
     traquenard: ['Tournage traquenard', ['Reproduis la scène de la vidéo devant le groupe.', 'Vidéo à venir : en attendant, le groupe choisit la scène.']]
   };
-  var GAMES = [['schlass', 'Le Suédois'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1'], ['ticket', 'Black Jack à gratter']];
+  var GAMES = [['schlass', 'Le Suédois'], ['cook', 'Cook chaos'], ['dingo', 'Ael Dingo'], ['cri', 'Le Cri'], ['pronos', 'Pablo Pronos'], ['raciste', 'Blind Test raciste'], ['unpop', 'Unpopular Opinion'], ['piscine', 'Pool party'], ['galop', 'Galop 1'], ['ticket', 'Black Jack']];
   var QUIZ = [
     ['Ta réaction aux blagues racistes', 'Elles peuvent te faire rire ou sourire.', 'Elles ne te font jamais ni rire ni sourire.'],
     ['Ton groupe de five', 'Que des blancs qui font bien les choses.', 'Il est constitué de plein de gens différents, des ish ish et des renois bien mafé bien thieb.'],
@@ -473,7 +473,7 @@
         return '<div style="background:' + col + ';border-radius:.6em;padding:.5em .6em;min-width:9em;text-align:center"><div class="muted" style="font-size:.8em">Jeu ' + (i + 1) + '</div>' +
           (on ? '<div style="font-size:1.25em">' + h.c.map(card).join('') + ' <b>' + h.v + '</b></div>' : '<div style="font-size:1.25em;color:#8A8DA8">? ?</div>') +
           '<div style="font-weight:900;min-height:1.3em">' + tag + '</div><div class="muted" style="font-size:.8em">' + (h.pack ? '💎' : '🥫 ' + h.g * v.mult) + '</div></div>'; }).join('');
-      return fullCard('<div class="pill" style="display:inline-block">Black Jack à gratter · ticket ' + (v.i + 1) + ' / ' + v.n + '</div><div style="display:flex;align-items:center;gap:.6em;justify-content:center;margin:.3em 0;font-size:1.4em">' + av(q) + '<b>' + esc(q.n) + '</b></div>' +
+      return fullCard('<div class="pill" style="display:inline-block">Black Jack · ticket ' + (v.i + 1) + ' / ' + v.n + '</div><div style="display:flex;align-items:center;gap:.6em;justify-content:center;margin:.3em 0;font-size:1.4em">' + av(q) + '<b>' + esc(q.n) + '</b></div>' +
         '<div class="sub">BANQUE</div>' + bank + '<div style="display:flex;gap:.6em;justify-content:center;margin-top:.7em">' + hands + '</div>' +
         (v.total != null ? '<div class="h2" style="margin-top:.6em;color:' + (v.jack ? '#3EE6E0' : v.total ? '#7BE36B' : '#FF4D5E') + '">' + (v.jack ? '💎 UN PACK' + (v.total ? ' + ' + v.total + ' 🥫' : '') : v.total ? '+' + v.total + ' 🥫' : 'Rien… 🍺') + '</div>' : ''));
     },
@@ -1179,7 +1179,7 @@
     return { rank: rankBy(function (id) { return score[id]; }), val: function (id) { return score[id]; }, label: function (id) { return score[id] + ' pt' + (score[id] > 1 ? 's' : ''); } };
   };
   /* --- Unpopular Opinion --- */
-  /* --- Black Jack à gratter : la banque contre 4 jeux, gratté au doigt sur le téléphone --- */
+  /* --- Black Jack : la banque contre 4 jeux, gratté au doigt sur le téléphone --- */
   var TK_GAINS = [1, 2, 2, 3, 3, 5];
   function tkRnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function tkCards(v) {
@@ -1225,7 +1225,7 @@
     }
     var cul = [];
     ids().forEach(function (id) { var p = P(id);
-      if (won[id]) addCans(p, won[id], 'Black Jack à gratter', true);
+      if (won[id]) addCans(p, won[id], 'Black Jack', true);
       if (jack[id]) { if (p.packs < PACKS) { p.packs++; toast('💎 ' + esc(p.n) + ' gagne un pack ! ' + p.packs + ' / ' + PACKS + ' 📦', 'plus'); } else addCans(p, 10, 'jackpot', true); }
       if (!won[id] && !jack[id]) cul.push(p.n); });
     changed();
@@ -1562,7 +1562,7 @@
     var cardH = function (c) { var red = /[♥♦]/.test(c); return '<span class="tkc" style="color:' + (red ? '#D8213B' : '#111') + '">' + esc(c) + '</span>'; };
     var zone = function (inner, cls) { return '<div class="tkz ' + (cls || '') + '"><div class="tki">' + inner + '</div><canvas></canvas></div>'; };
     var hands = t.hands.map(function (h, i) { return zone('<div class="tkn">Jeu ' + (i + 1) + '</div><div>' + h.c.map(cardH).join('') + '</div><b class="tkv">' + h.v + '</b><div class="tkg">' + (h.pack ? '💎 1 PACK' : '🥫 ' + h.g * mult) + '</div>'); }).join('');
-    var box = el('<div class="tk"' + (compact ? ' style="transform:scale(.8);transform-origin:top center"' : '') + '><div class="tkt">BLACK JACK <small>à gratter</small></div>' +
+    var box = el('<div class="tk"' + (compact ? ' style="transform:scale(.8);transform-origin:top center"' : '') + '><div class="tkt">BLACK JACK</div>' +
       '<div class="tkr">Un jeu plus fort que la BANQUE = tu gagnes son gain. 21 = gain ×2.</div>' + zone('<div class="tkn">BANQUE</div><div>' + t.bc.map(cardH).join('') + '</div><b class="tkv">' + t.B + '</b>', 'bank') +
       '<div class="tkh">' + hands + '</div><div class="tkm psub">Gratte avec le doigt</div></div>');
     var msg = box.querySelector('.tkm');

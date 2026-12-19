@@ -6,7 +6,7 @@
 <title>Le Pakathon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1219175837">
+<link rel="stylesheet" href="style.css?v=1219180117">
 </head>
 <body>
 <div id="app"></div>
@@ -15,7 +15,7 @@
 <script>
 /* mise à jour auto : à l'ouverture, si une version plus récente est en ligne, la page se recharge toute seule */
 (function () {
-  var V = '1219175837';
+  var V = '1219180117';
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     t = (t || '').trim(); if (!/^[0-9]+$/.test(t) || t === V) return;
     var key = 'paka_up_' + t; try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
@@ -23,7 +23,7 @@
   }).catch(function () {});
 })();
 </script>
-<script>window.PAKA_NET = 'peer'; window.PAKA_V = '1219175837';</script>
-<script src="game.js?v=1219175837"></script>
+<script>window.PAKA_NET = 'peer'; window.PAKA_V = '1219180117';</script>
+<script src="game.js?v=1219180117"></script>
 </body>
 </html>
